@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ระบบแปลผล Hepatitis & ใบนัดวัคซีน | หน่วยไตเทียม</title>
 
-  <!-- Google Fonts: Prompt -->
+  <!-- Google Fonts: Prompt & Sarabun -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Bootstrap 5 CSS & Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -34,7 +34,6 @@
       padding-bottom: 60px;
     }
 
-    /* Header Banner */
     .app-header {
       background: linear-gradient(135deg, var(--navy-dark) 0%, #00695c 100%);
       color: #ffffff;
@@ -54,7 +53,6 @@
       font-size: 0.85rem;
     }
 
-    /* Custom Cards */
     .custom-card {
       background: rgba(255, 255, 255, 0.96);
       border: 1px solid rgba(0, 137, 123, 0.15);
@@ -81,7 +79,6 @@
       font-size: 1.35rem;
     }
 
-    /* Radio Button Pills */
     .test-box {
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -98,14 +95,12 @@
       border-width: 2px;
     }
 
-    /* Recommendation Alert Boxes */
     .result-card-positive {
       background-color: #fff5f5;
       border-left: 6px solid #e53e3e;
       border-radius: 16px;
       padding: 18px;
       margin-top: 16px;
-      box-shadow: 0 4px 12px rgba(229, 62, 62, 0.08);
     }
 
     .result-card-negative {
@@ -114,7 +109,6 @@
       border-radius: 16px;
       padding: 18px;
       margin-top: 16px;
-      box-shadow: 0 4px 12px rgba(0, 137, 123, 0.08);
     }
 
     .result-card-warning {
@@ -123,10 +117,8 @@
       border-radius: 16px;
       padding: 18px;
       margin-top: 16px;
-      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08);
     }
 
-    /* Form Controls */
     .form-control, .form-select {
       border-radius: 12px;
       padding: 10px 14px;
@@ -145,68 +137,81 @@
       color: #334155;
     }
 
-    /* Action Buttons */
     .btn-mint {
       background: linear-gradient(135deg, #00897b 0%, #00695c 100%);
       color: white;
       border: none;
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 12px 12px;
       font-weight: 600;
       box-shadow: 0 6px 15px rgba(0, 137, 123, 0.25);
-      transition: all 0.2s;
     }
 
-    .btn-mint:hover {
-      color: white;
-      transform: translateY(-2px);
-    }
+    .btn-mint:hover { color: white; opacity: 0.95; }
 
     .btn-navy {
       background: linear-gradient(135deg, #0f2942 0%, #1e3a8a 100%);
       color: white;
       border: none;
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 12px 12px;
       font-weight: 600;
       box-shadow: 0 6px 15px rgba(15, 41, 66, 0.2);
-      transition: all 0.2s;
     }
 
-    .btn-navy:hover {
-      color: white;
-      transform: translateY(-2px);
-    }
+    .btn-navy:hover { color: white; opacity: 0.95; }
 
     .btn-share {
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: white;
       border: none;
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 12px 12px;
       font-weight: 600;
       box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25);
-      transition: all 0.2s;
     }
 
-    .btn-share:hover {
-      color: white;
-      transform: translateY(-2px);
-    }
+    .btn-share:hover { color: white; opacity: 0.95; }
 
-    /* Local History Item */
     .history-item {
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 12px;
-      transition: all 0.2s;
     }
 
-    .history-item:hover {
-      border-color: var(--mint-primary);
-      box-shadow: 0 6px 16px rgba(0, 137, 123, 0.1);
+    /* สไตล์สำหรับเอกสารใบนัดที่จะแปลงเป็น PDF */
+    .pdf-paper {
+      font-family: 'Sarabun', sans-serif;
+      background: #ffffff;
+      color: #000000;
+      padding: 24px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .pdf-paper table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .pdf-paper th, .pdf-paper td {
+      border: 1px solid #334155;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .pdf-paper th {
+      background-color: #e0f2f1;
+      color: #0f2942;
+      font-weight: 700;
     }
   </style>
 </head>
@@ -223,7 +228,7 @@
         <i class="bi bi-shield-plus me-1"></i> ระบบแปลผล Hepatitis & ใบนัดวัคซีน
       </h3>
       <p class="mb-0 small opacity-75">
-        <i class="bi bi-lock-fill me-1"></i> บันทึกข้อมูลส่วนตัวเฉพาะในสมาร์ทโฟนเครื่องนี้ (Offline Ready)
+        <i class="bi bi-lock-fill me-1"></i> บันทึกข้อมูลเฉพาะในสมาร์ทโฟนเครื่องนี้ (Offline Ready)
       </p>
     </div>
   </div>
@@ -260,14 +265,10 @@
             <span class="fw-semibold text-secondary"><i class="bi bi-virus me-1"></i> ผลตรวจ Anti-HCV:</span>
             <div class="d-flex gap-2">
               <input type="radio" class="btn-check" name="resultHCV" id="positiveHCV" value="Positive" autocomplete="off">
-              <label class="btn btn-outline-danger" for="positiveHCV">
-                <i class="bi bi-plus-circle me-1"></i> Positive
-              </label>
+              <label class="btn btn-outline-danger" for="positiveHCV"><i class="bi bi-plus-circle me-1"></i> Positive</label>
 
               <input type="radio" class="btn-check" name="resultHCV" id="negativeHCV" value="Negative" autocomplete="off">
-              <label class="btn btn-outline-success" for="negativeHCV">
-                <i class="bi bi-dash-circle me-1"></i> Negative
-              </label>
+              <label class="btn btn-outline-success" for="negativeHCV"><i class="bi bi-dash-circle me-1"></i> Negative</label>
             </div>
           </div>
 
@@ -329,7 +330,7 @@
           <div id="recommendationHBV"></div>
         </div>
 
-        <!-- Card 3: ฟอร์มนัดหมายฉีดวัคซีน (แสดงอัตโนมัติเมื่อต้องฉีดวัคซีน) -->
+        <!-- Card 3: ฟอร์มนัดหมายฉีดวัคซีน -->
         <div id="appointmentSection" style="display: none;">
           <div class="custom-card">
             <div class="section-title">
@@ -399,7 +400,7 @@
                 </div>
               </div>
 
-              <!-- ปุ่มจัดการ PDF และบันทึกในเครื่อง (4 ปุ่ม) -->
+              <!-- ปุ่มจัดการ PDF และบันทึกในเครื่อง -->
               <div class="row g-2 mt-4">
                 <div class="col-6 col-md-3">
                   <button type="button" class="btn btn-mint w-100 py-2" id="btnSaveLocal">
@@ -408,7 +409,7 @@
                 </div>
                 <div class="col-6 col-md-3">
                   <button type="button" class="btn btn-outline-primary w-100 rounded-4 py-2 fw-semibold" id="btnPreviewPdf">
-                    <i class="bi bi-eye-fill d-block fs-5"></i> ดูตัวอย่าง PDF
+                    <i class="bi bi-eye-fill d-block fs-5"></i> ดูใบนัด / PDF
                   </button>
                 </div>
                 <div class="col-6 col-md-3">
@@ -440,10 +441,6 @@
               <i class="bi bi-trash3 me-1"></i> ล้างทั้งหมด
             </button>
           </div>
-          <div class="alert alert-light border rounded-4 small text-muted mb-3">
-            <i class="bi bi-shield-lock-fill text-success me-1"></i>
-            ข้อมูลทั้งหมดถูกจัดเก็บไว้เฉพาะในสมาร์ทโฟนเครื่องนี้ ไม่มีการส่งขึ้นอินเทอร์เน็ต สามารถกดเปิดดูหรือแชร์ไฟล์ PDF ส่งต่อให้ผู้ป่วยหรือหน่วยบริการอื่นได้ตลอดเวลา
-          </div>
           <div id="localHistoryList"></div>
         </div>
       </div>
@@ -451,48 +448,50 @@
     </div>
   </div>
 
-  <!-- Modal แสดงตัวอย่าง PDF บนหน้าจอ -->
+  <!-- Modal แสดงตัวอย่างใบนัด (แสดงผลได้ทั้งมือถือและคอมพิวเตอร์ 100%) -->
   <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content rounded-4 border-0 shadow">
         <div class="modal-header bg-dark text-white rounded-top-4">
-          <h5 class="modal-title"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>ตัวอย่างใบนัดฉีดวัคซีน (PDF)</h5>
+          <h5 class="modal-title"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>ตัวอย่างใบนัดฉีดวัคซีน</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body p-0" style="height: 70vh;">
-          <iframe id="pdfPreviewFrame" style="width: 100%; height: 100%; border: none;"></iframe>
+        <div class="modal-body bg-secondary-subtle p-3" id="previewModalBody">
+          <!-- เนื้อหาใบนัดจะถูกแทรกตรงนี้ -->
         </div>
-        <div class="modal-footer bg-light rounded-bottom-4">
-          <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">ปิดหน้าต่าง</button>
-          <button type="button" class="btn btn-navy rounded-pill" id="modalDownloadBtn"><i class="bi bi-download me-1"></i> โหลดไฟล์ PDF</button>
-          <button type="button" class="btn btn-share rounded-pill" id="modalShareBtn"><i class="bi bi-share-fill me-1"></i> แชร์ส่งต่อ PDF</button>
+        <div class="modal-footer bg-light rounded-bottom-4 d-flex justify-content-between flex-wrap gap-2">
+          <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">ปิด</button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-navy rounded-pill" id="modalDownloadBtn">
+              <i class="bi bi-download me-1"></i> โหลดไฟล์ PDF
+            </button>
+            <button type="button" class="btn btn-share rounded-pill" id="modalShareBtn">
+              <i class="bi bi-share-fill me-1"></i> แชร์ส่งต่อ PDF
+            </button>
+          </div>
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- พื้นที่ซ่อนสำหรับเรนเดอร์ HTML เป็น PDF -->
+  <div style="position: fixed; left: -9999px; top: 0;">
+    <div id="hiddenPdfRenderTarget"></div>
   </div>
 
   <!-- Scripts -->
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-  <!-- pdfMake -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+  <!-- ใช้ html2pdf.bundle.min.js ซึ่งรองรับภาษาไทยจากหน้าเว็บโดยตรง ไม่ค้าง -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <script>
-    // ตั้งค่าฟอนต์ภาษาไทยสำหรับ pdfMake
-    pdfMake.fonts = {
-      THSarabun: {
-        normal: 'https://allaboutitappscript.github.io/fontpdf/Sarabun-Regular.ttf',
-        bold: 'https://allaboutitappscript.github.io/fontpdf/Sarabun-ExtraBold.ttf'
-      }
-    };
-
-    const LOCAL_STORAGE_KEY = "bamras_hbv_local_records_v1";
+    const LOCAL_STORAGE_KEY = "bamras_hbv_local_records_v2";
+    let activeAppointmentData = null;
+    let preGeneratedPdfFile = null;
 
     $(document).ready(function () {
-      // ตั้งค่าวันที่ปัจจุบัน
       const todayThai = new Date().toLocaleDateString('th-TH', {
         year: 'numeric',
         month: 'long',
@@ -500,14 +499,11 @@
       });
       $('#appointmentDate').val(todayThai);
 
-      // โหลดประวัติในเครื่อง
       renderLocalHistory();
 
-      // ตรวจจับการเปลี่ยนผลตรวจ
       $('input[name="resultHCV"]').on('change', showRecommendationHCV);
       $('input[name="HBsAg"], input[name="AntiHBs"], input[name="AntiHBc"]').on('change', showRecommendationHBV);
 
-      // คำนวณวันนัดเข็มถัดไปอัตโนมัติเมื่อเลือกเข็มแรก
       $('#firstDoseDate').on('change', function () {
         const firstDose = $(this).val();
         if (firstDose) {
@@ -517,7 +513,7 @@
         }
       });
 
-      // 1. ปุ่มบันทึกลงเครื่อง (localStorage)
+      // 1. บันทึกลงเครื่อง
       $('#btnSaveLocal').on('click', function () {
         const data = getAppointmentData();
         if (!data) return;
@@ -526,68 +522,53 @@
         Swal.fire({
           icon: 'success',
           title: 'บันทึกในเครื่องเรียบร้อย!',
-          text: 'สามารถเปิดดูหรือแชร์ PDF ย้อนหลังได้ในแท็บ "ใบนัดในเครื่องนี้"',
+          text: 'สามารถเปิดดู โหลด หรือแชร์ส่งต่อได้ในแท็บ "ใบนัดในเครื่องนี้"',
           timer: 2000,
           showConfirmButton: false
         });
       });
 
-      // 2. ปุ่มดูตัวอย่าง PDF ในเครื่อง
+      // 2. ดูตัวอย่างใบนัด (แสดงบนหน้าจอได้ชัวร์ 100% ทั้งมือถือและคอม)
       $('#btnPreviewPdf').on('click', async function () {
         const data = getAppointmentData();
         if (!data) return;
 
-        saveToLocalStorage(data); // บันทึกให้อัตโนมัติด้วย
-        Swal.fire({ title: 'กำลังสร้างเอกสาร PDF...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        saveToLocalStorage(data);
+        activeAppointmentData = data;
+        $('#previewModalBody').html(buildAppointmentHtml(data));
 
-        try {
-          const blob = await generatePDFBlob(data);
-          const blobUrl = URL.createObjectURL(blob);
-          $('#pdfPreviewFrame').attr('src', blobUrl);
-          Swal.close();
-          new bootstrap.Modal(document.getElementById('pdfPreviewModal')).show();
-        } catch (err) {
-          Swal.fire('ผิดพลาด', 'ไม่สามารถสร้างไฟล์ PDF ได้: ' + err.message, 'error');
-        }
+        // เตรียมไฟล์ PDF ไว้ล่วงหน้าเพื่อให้ปุ่มแชร์ใน Modal กดแล้วเด้งทันที
+        preGeneratedPdfFile = await createPdfFileObject(data);
+        new bootstrap.Modal(document.getElementById('pdfPreviewModal')).show();
       });
 
-      // 3. ปุ่มดาวน์โหลด PDF ลงเครื่อง
-      $('#btnDownloadPdf, #modalDownloadBtn').on('click', async function () {
+      // 3. โหลดไฟล์ PDF ลงเครื่อง
+      $('#btnDownloadPdf').on('click', async function () {
         const data = getAppointmentData();
         if (!data) return;
-
-        try {
-          saveToLocalStorage(data);
-          const blob = await generatePDFBlob(data);
-          downloadBlob(blob, `ใบนัดวัคซีนHBV_${data.patientName}.pdf`);
-          Swal.fire({
-            icon: 'success',
-            title: 'ดาวน์โหลดไฟล์ PDF สำเร็จ!',
-            text: 'บันทึกไฟล์ลงในเครื่องและเก็บในประวัติเรียบร้อยแล้ว',
-            timer: 2000,
-            showConfirmButton: false
-          });
-        } catch (err) {
-          Swal.fire('ผิดพลาด', err.message, 'error');
-        }
+        saveToLocalStorage(data);
+        await triggerDownloadPdf(data);
       });
 
-      // 4. ปุ่มแชร์ไฟล์ PDF ส่งต่อให้คนอื่น (LINE / แอปแชท)
-      $('#btnSharePdf, #modalShareBtn').on('click', async function () {
+      $('#modalDownloadBtn').on('click', async function () {
+        if (!activeAppointmentData) return;
+        await triggerDownloadPdf(activeAppointmentData);
+      });
+
+      // 4. แชร์ส่งต่อ PDF
+      $('#btnSharePdf').on('click', async function () {
         const data = getAppointmentData();
         if (!data) return;
-
-        try {
-          saveToLocalStorage(data);
-          const blob = await generatePDFBlob(data);
-          const fileName = `ใบนัดวัคซีนHBV_${data.patientName}.pdf`;
-          await sharePdfFile(blob, fileName, data);
-        } catch (err) {
-          Swal.fire('ผิดพลาด', err.message, 'error');
-        }
+        saveToLocalStorage(data);
+        await triggerSharePdf(data);
       });
 
-      // ปุ่มล้างประวัติทั้งหมดในเครื่อง
+      $('#modalShareBtn').on('click', async function () {
+        if (!activeAppointmentData) return;
+        await triggerSharePdf(activeAppointmentData, preGeneratedPdfFile);
+      });
+
+      // ล้างประวัติทั้งหมด
       $('#btnClearLocalHistory').on('click', function () {
         Swal.fire({
           title: 'ยืนยันการล้างประวัติ?',
@@ -606,14 +587,12 @@
       });
     });
 
-    // คำนวณวันที่บวกเดือน
     function calculateNextDoseDate(startDate, monthsToAdd) {
       const date = new Date(startDate);
       date.setMonth(date.getMonth() + monthsToAdd);
       return date.toISOString().split('T')[0];
     }
 
-    // แปลผล Anti-HCV
     function showRecommendationHCV() {
       const result = document.querySelector('input[name="resultHCV"]:checked')?.value;
       const box = document.getElementById('recommendationHCV');
@@ -640,7 +619,6 @@
       }
     }
 
-    // แปลผล HBV
     function showRecommendationHBV() {
       const HBsAg = document.querySelector('input[name="HBsAg"]:checked')?.value;
       const AntiHBs = document.querySelector('input[name="AntiHBs"]:checked')?.value;
@@ -700,7 +678,6 @@
       }
     }
 
-    // ดึงข้อมูลจากฟอร์ม
     function getAppointmentData() {
       const patientName = $('#patientName').val().trim();
       const firstDoseDate = $('#firstDoseDate').val();
@@ -734,108 +711,171 @@
       };
     }
 
-    // สร้างไฟล์ PDF ด้วย pdfMake
-    function generatePDFBlob(data) {
-      return new Promise((resolve, reject) => {
-        try {
-          const docDefinition = {
-            pageSize: 'A5',
-            pageOrientation: 'landscape',
-            pageMargins: [25, 25, 25, 25],
-            content: [
-              {
-                text: 'หน่วยไตเทียม สถาบันบำราศนราดูร',
-                fontSize: 12,
-                bold: true,
-                color: '#00695c',
-                alignment: 'center'
-              },
-              {
-                text: 'ใบนัดหมายฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (Hepatitis B Vaccine)',
-                fontSize: 16,
-                bold: true,
-                color: '#0f2942',
-                alignment: 'center',
-                margin: [0, 2, 0, 10]
-              },
-              {
-                columns: [
-                  { text: `ชื่อ-นามสกุลผู้ป่วย: ${data.patientName}`, fontSize: 13, bold: true },
-                  { text: `วันที่ออกใบนัด: ${data.appointmentDate}`, fontSize: 12, alignment: 'right' }
-                ],
-                margin: [0, 0, 0, 6]
-              },
-              {
-                text: `ผลคัดกรองก่อนรับวัคซีน:  Anti-HCV: ${data.resultHCV}   |   HBsAg: ${data.HBsAg}   |   Anti-HBs: ${data.AntiHBs}   |   Anti-HBc: ${data.AntiHBc}`,
-                fontSize: 11,
-                color: '#334155',
-                margin: [0, 0, 0, 10]
-              },
-              {
-                table: {
-                  headerRows: 1,
-                  widths: ['18%', '22%', '20%', '15%', '25%'],
-                  body: [
-                    [
-                      { text: 'เข็มที่ / ระยะเวลา', bold: true, fillColor: '#e0f2f1', alignment: 'center' },
-                      { text: 'วันที่นัดฉีด', bold: true, fillColor: '#e0f2f1', alignment: 'center' },
-                      { text: 'ชื่อวัคซีน / ขนาด', bold: true, fillColor: '#e0f2f1', alignment: 'center' },
-                      { text: 'วิธีฉีด', bold: true, fillColor: '#e0f2f1', alignment: 'center' },
-                      { text: 'ผู้ฉีด / หน่วยบริการ', bold: true, fillColor: '#e0f2f1', alignment: 'center' }
-                    ],
-                    [
-                      { text: 'เข็มที่ 1 (Day 0)', alignment: 'center' },
-                      { text: formatThaiDate(data.firstDoseDate), alignment: 'center', bold: true },
-                      { text: `${data.vaccineName} (${data.vaccineDose} mcg)`, alignment: 'center' },
-                      { text: data.administration, alignment: 'center' },
-                      { text: data.administeredBy, alignment: 'center' }
-                    ],
-                    [
-                      { text: 'เข็มที่ 2 (1 เดือน)', alignment: 'center' },
-                      { text: formatThaiDate(data.nextDose1Month), alignment: 'center', bold: true, color: '#00695c' },
-                      { text: `${data.vaccineName} (${data.vaccineDose} mcg)`, alignment: 'center' },
-                      { text: data.administration, alignment: 'center' },
-                      { text: 'ลงชื่อ....................................', alignment: 'center' }
-                    ],
-                    [
-                      { text: 'เข็มที่ 3 (2 เดือน)', alignment: 'center' },
-                      { text: formatThaiDate(data.nextDose2Months), alignment: 'center', bold: true, color: '#00695c' },
-                      { text: `${data.vaccineName} (${data.vaccineDose} mcg)`, alignment: 'center' },
-                      { text: data.administration, alignment: 'center' },
-                      { text: 'ลงชื่อ....................................', alignment: 'center' }
-                    ],
-                    [
-                      { text: 'เข็มที่ 4 (6 เดือน)', alignment: 'center' },
-                      { text: formatThaiDate(data.nextDose6Months), alignment: 'center', bold: true, color: '#00695c' },
-                      { text: `${data.vaccineName} (${data.vaccineDose} mcg)`, alignment: 'center' },
-                      { text: data.administration, alignment: 'center' },
-                      { text: 'ลงชื่อ....................................', alignment: 'center' }
-                    ]
-                  ]
-                },
-                fontSize: 11,
-                margin: [0, 0, 0, 10]
-              },
-              {
-                text: 'คำแนะนำ: กรุณานำใบนัดฉบับนี้แสดงต่อเจ้าหน้าที่ทุกครั้งเมื่อเข้ารับการฉีดวัคซีนเข็มถัดไป และตรวจระดับภูมิคุ้มกัน (Anti-HBs) หลังฉีดครบ 1-2 เดือน',
-                fontSize: 10,
-                italics: true,
-                color: '#475569'
-              }
-            ],
-            defaultStyle: {
-              font: 'THSarabun'
-            }
-          };
+    // สร้างโครงสร้าง HTML ของใบนัด
+    function buildAppointmentHtml(data) {
+      return `
+        <div class="pdf-paper" id="printableAppointmentSheet">
+          <div style="text-align: center; border-bottom: 2px solid #00897b; padding-bottom: 10px; margin-bottom: 14px;">
+            <div style="font-size: 15px; font-weight: 700; color: #00695c;">หน่วยไตเทียม สถาบันบำราศนราดูร</div>
+            <div style="font-size: 20px; font-weight: 700; color: #0f2942; margin-top: 2px;">ใบนัดหมายฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (Hepatitis B Vaccine)</div>
+          </div>
 
-          pdfMake.createPdf(docDefinition).getBlob(blob => resolve(blob));
-        } catch (err) {
-          reject(err);
-        }
-      });
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; font-size: 15px; margin-bottom: 8px;">
+            <div><strong>ชื่อ-นามสกุลผู้ป่วย:</strong> ${data.patientName}</div>
+            <div><strong>วันที่ออกใบนัด:</strong> ${data.appointmentDate}</div>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px;">
+            <strong>ผลคัดกรองก่อนรับวัคซีน:</strong>
+            Anti-HCV: <span style="color: #0f2942; font-weight: 700;">${data.resultHCV}</span> &nbsp;|&nbsp;
+            HBsAg: <span style="color: #0f2942; font-weight: 700;">${data.HBsAg}</span> &nbsp;|&nbsp;
+            Anti-HBs: <span style="color: #0f2942; font-weight: 700;">${data.AntiHBs}</span> &nbsp;|&nbsp;
+            Anti-HBc: <span style="color: #0f2942; font-weight: 700;">${data.AntiHBc}</span>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 18%;">เข็มที่ / ระยะเวลา</th>
+                <th style="width: 22%;">วันที่นัดฉีด</th>
+                <th style="width: 22%;">ชื่อวัคซีน / ขนาด</th>
+                <th style="width: 16%;">วิธีฉีด</th>
+                <th style="width: 22%;">ผู้ฉีด / หน่วยบริการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>เข็มที่ 1 (Day 0)</td>
+                <td style="font-weight: 700;">${formatThaiDate(data.firstDoseDate)}</td>
+                <td>${data.vaccineName} (${data.vaccineDose} mcg)</td>
+                <td>${data.administration}</td>
+                <td>${data.administeredBy}</td>
+              </tr>
+              <tr>
+                <td>เข็มที่ 2 (1 เดือน)</td>
+                <td style="font-weight: 700; color: #00695c;">${formatThaiDate(data.nextDose1Month)}</td>
+                <td>${data.vaccineName} (${data.vaccineDose} mcg)</td>
+                <td>${data.administration}</td>
+                <td>ลงชื่อ...................................</td>
+              </tr>
+              <tr>
+                <td>เข็มที่ 3 (2 เดือน)</td>
+                <td style="font-weight: 700; color: #00695c;">${formatThaiDate(data.nextDose2Months)}</td>
+                <td>${data.vaccineName} (${data.vaccineDose} mcg)</td>
+                <td>${data.administration}</td>
+                <td>ลงชื่อ...................................</td>
+              </tr>
+              <tr>
+                <td>เข็มที่ 4 (6 เดือน)</td>
+                <td style="font-weight: 700; color: #00695c;">${formatThaiDate(data.nextDose6Months)}</td>
+                <td>${data.vaccineName} (${data.vaccineDose} mcg)</td>
+                <td>${data.administration}</td>
+                <td>ลงชื่อ...................................</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="font-size: 13px; color: #334155; margin-top: 10px;">
+            <strong>คำแนะนำ:</strong> กรุณานำใบนัดฉบับนี้แสดงต่อเจ้าหน้าที่ทุกครั้งเมื่อเข้ารับการฉีดวัคซีนเข็มถัดไป และตรวจระดับภูมิคุ้มกัน (Anti-HBs) หลังฉีดครบ 1-2 เดือน
+          </div>
+        </div>
+      `;
     }
 
-    // แปลงวันที่ YYYY-MM-DD เป็นรูปแบบไทยอ่านง่าย
+    // สร้างไฟล์ File Object (.pdf) จาก HTML ด้วย html2pdf.js
+    async function createPdfFileObject(data) {
+      const target = document.getElementById('hiddenPdfRenderTarget');
+      target.innerHTML = buildAppointmentHtml(data);
+      const element = target.querySelector('#printableAppointmentSheet');
+      const fileName = `ใบนัดวัคซีนHBV_${data.patientName}.pdf`;
+
+      const opt = {
+        margin: 10,
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' }
+      };
+
+      const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
+      return new File([pdfBlob], fileName, { type: 'application/pdf' });
+    }
+
+    // สั่งดาวน์โหลดไฟล์ PDF ลงเครื่อง
+    async function triggerDownloadPdf(data) {
+      Swal.fire({ title: 'กำลังสร้างไฟล์ PDF...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const file = await createPdfFileObject(data);
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+        Swal.fire({
+          icon: 'success',
+          title: 'ดาวน์โหลดไฟล์ PDF สำเร็จ!',
+          text: 'ตรวจสอบไฟล์ได้ที่โฟลเดอร์ "ดาวน์โหลด" (Downloads) ในเครื่องของคุณ',
+          timer: 2500,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถสร้างไฟล์ PDF ได้: ' + err.message, 'error');
+      }
+    }
+
+    // สั่งแชร์ไฟล์ PDF ส่งต่อให้คนอื่น
+    async function triggerSharePdf(data, cachedFile = null) {
+      try {
+        let file = cachedFile;
+        if (!file) {
+          Swal.fire({ title: 'กำลังเตรียมไฟล์ PDF สำหรับแชร์...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          file = await createPdfFileObject(data);
+          Swal.close();
+        }
+
+        const shareText = `ใบนัดฉีดวัคซีนไวรัสตับอักเสบบี (หน่วยไตเทียม สถาบันบำราศนราดูร)\nผู้ป่วย: ${data.patientName}\nวัคซีน: ${data.vaccineName} ${data.vaccineDose} mcg\n- เข็มที่ 1: ${formatThaiDate(data.firstDoseDate)}\n- เข็มที่ 2: ${formatThaiDate(data.nextDose1Month)}\n- เข็มที่ 3: ${formatThaiDate(data.nextDose2Months)}\n- เข็มที่ 4: ${formatThaiDate(data.nextDose6Months)}`;
+
+        // ตรวจสอบว่าอุปกรณ์รองรับการแชร์ไฟล์ PDF หรือไม่
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: file.name,
+            text: shareText,
+            files: [file]
+          });
+        } else {
+          // กรณีเปิดผ่านเบราว์เซอร์ที่ไม่รองรับการส่งไฟล์โดยตรง (เช่น LINE Browser บางรุ่น หรือ PC)
+          const url = URL.createObjectURL(file);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = file.name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+
+          Swal.fire({
+            icon: 'info',
+            title: 'บันทึกไฟล์ PDF ลงเครื่องแล้ว',
+            html: 'เบราว์เซอร์นี้จำกัดการส่งไฟล์ตรง ระบบได้<strong>ดาวน์โหลดไฟล์ PDF ลงเครื่อง</strong>ให้แล้ว สามารถกดส่งไฟล์จากเครื่องเข้าแชท LINE ได้ทันที หรือคัดลอกข้อความด้านล่างนี้ส่งแทนได้ครับ',
+            input: 'textarea',
+            inputValue: shareText,
+            confirmButtonText: 'คัดลอกข้อความ'
+          }).then((res) => {
+            if (res.isConfirmed) {
+              navigator.clipboard.writeText(shareText);
+            }
+          });
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          Swal.fire('แจ้งเตือน', 'ไม่สามารถเปิดหน้าต่างแชร์ได้ กรุณากดปุ่ม "โหลดไฟล์ PDF" แล้วส่งไฟล์ต่อจากในเครื่องครับ', 'info');
+        }
+      }
+    }
+
     function formatThaiDate(isoDate) {
       if (!isoDate) return "-";
       const [y, m, d] = isoDate.split('-');
@@ -843,46 +883,6 @@
       return `${parseInt(d)} ${months[parseInt(m) - 1]} ${parseInt(y) + 543}`;
     }
 
-    // ดาวน์โหลด Blob ลงเครื่อง
-    function downloadBlob(blob, fileName) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    // แชร์ไฟล์ PDF ผ่าน Web Share API (ส่งเข้า LINE / แอปแชทบนมือถือ)
-    async function sharePdfFile(blob, fileName, data) {
-      const file = new File([blob], fileName, { type: 'application/pdf' });
-      const shareText = `ใบนัดฉีดวัคซีนไวรัสตับอักเสบบี\nผู้ป่วย: ${data.patientName}\nเข็มที่ 1: ${formatThaiDate(data.firstDoseDate)}\nเข็มที่ 2: ${formatThaiDate(data.nextDose1Month)}\nเข็มที่ 3: ${formatThaiDate(data.nextDose2Months)}\nเข็มที่ 4: ${formatThaiDate(data.nextDose6Months)}`;
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            title: fileName,
-            text: shareText,
-            files: [file]
-          });
-        } catch (err) {
-          if (err.name !== 'AbortError') {
-            downloadBlob(blob, fileName);
-          }
-        }
-      } else {
-        downloadBlob(blob, fileName);
-        Swal.fire({
-          icon: 'info',
-          title: 'ดาวน์โหลดไฟล์ PDF เรียบร้อย',
-          text: 'เบราว์เซอร์นี้ไม่รองรับการแชร์ไฟล์ตรงๆ ระบบได้บันทึกไฟล์ PDF ลงเครื่องให้คุณแล้ว สามารถส่งไฟล์ต่อทาง LINE ได้ทันทีครับ'
-        });
-      }
-    }
-
-    // บันทึกประวัติลง LocalStorage ของสมาร์ทโฟน
     function saveToLocalStorage(data) {
       let list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
       list = list.filter(item => !(item.patientName === data.patientName && item.firstDoseDate === data.firstDoseDate));
@@ -891,7 +891,6 @@
       renderLocalHistory();
     }
 
-    // แสดงรายการประวัติในสมาร์ทโฟน
     function renderLocalHistory() {
       const list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
       $('#localCountBadge').text(list.length);
@@ -920,13 +919,13 @@
               </div>
             </div>
             <div class="d-flex gap-2">
-              <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="openHistoryPdf(${idx}, 'preview')">
-                <i class="bi bi-eye"></i> ดู PDF
+              <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="openHistoryAction(${idx}, 'preview')">
+                <i class="bi bi-eye"></i> ดูใบนัด
               </button>
-              <button class="btn btn-sm btn-navy rounded-pill" onclick="openHistoryPdf(${idx}, 'download')">
-                <i class="bi bi-download"></i> โหลด
+              <button class="btn btn-sm btn-navy rounded-pill" onclick="openHistoryAction(${idx}, 'download')">
+                <i class="bi bi-download"></i> โหลด PDF
               </button>
-              <button class="btn btn-sm btn-success rounded-pill" onclick="openHistoryPdf(${idx}, 'share')">
+              <button class="btn btn-sm btn-success rounded-pill" onclick="openHistoryAction(${idx}, 'share')">
                 <i class="bi bi-share"></i> ส่งต่อ
               </button>
               <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteHistoryItem(${idx})" title="ลบรายการนี้">
@@ -938,7 +937,6 @@
       `).join(''));
     }
 
-    // ลบรายการเฉพาะแถวในเครื่อง
     function deleteHistoryItem(index) {
       let list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
       list.splice(index, 1);
@@ -946,23 +944,21 @@
       renderLocalHistory();
     }
 
-    // เปิดดู โหลด หรือแชร์ PDF จากประวัติในเครื่อง
-    async function openHistoryPdf(index, mode) {
+    async function openHistoryAction(index, mode) {
       const list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
       const item = list[index];
       if (!item) return;
 
-      const blob = await generatePDFBlob(item);
-      const fileName = `ใบนัดวัคซีนHBV_${item.patientName}.pdf`;
+      activeAppointmentData = item;
 
       if (mode === 'preview') {
-        const blobUrl = URL.createObjectURL(blob);
-        $('#pdfPreviewFrame').attr('src', blobUrl);
+        $('#previewModalBody').html(buildAppointmentHtml(item));
+        preGeneratedPdfFile = await createPdfFileObject(item);
         new bootstrap.Modal(document.getElementById('pdfPreviewModal')).show();
       } else if (mode === 'download') {
-        downloadBlob(blob, fileName);
+        await triggerDownloadPdf(item);
       } else if (mode === 'share') {
-        await sharePdfFile(blob, fileName, item);
+        await triggerSharePdf(item);
       }
     }
   </script>
