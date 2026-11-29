@@ -4,1037 +4,1588 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#081430">
   <title>ระบบแปลผล Hepatitis & ใบนัดวัคซีน | หน่วยไตเทียม</title>
 
-  <!-- Google Fonts: Prompt & Sarabun -->
+  <!-- ฟอนต์ชุดเดียวกับระบบ Action Plan -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-
-  <!-- Bootstrap 5 CSS & Bootstrap Icons -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-
-  <!-- SweetAlert2 -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700;800&family=Taviraj:wght@500;600;700&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --mint-primary: #00897b;
-      --mint-light: #e0f2f1;
-      --navy-dark: #0f2942;
-      --navy-accent: #1e3a8a;
+      --bg0: #040a1c; --bg1: #081430; --bg2: #0d1d47; --bg3: #142b66; --bg4: #1c3a85;
+      --gold: #d4a73c; --gold-l: #f1d68a; --gold-xl: #fff2c6; --gold-d: #9a7023; --gold-dd: #6e4f17;
+      --cream: #fbf6ea; --cream-2: #f3e8cc; --cream-3: #e6d2a0;
+      --ink: #14204a; --ink-2: #3a4572; --muted: #8e97b8; --muted-2: #6b7394;
+      --line: rgba(212, 167, 60, .40); --line-2: rgba(212, 167, 60, .18);
+      --ok: #43d39e; --bad: #ff7b7b; --warn: #f5c04a;
+      --f-th: 'Sarabun', 'Leelawadee UI', Tahoma, sans-serif;
+      --f-head: 'Taviraj', 'Sarabun', serif;
+      --f-deco: 'Cinzel', 'Taviraj', serif;
+      --ease: cubic-bezier(.2, .7, .2, 1);
     }
 
+    * { box-sizing: border-box; min-width: 0; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      font-family: 'Prompt', sans-serif;
-      background: linear-gradient(135deg, #e0f2f1 0%, #e8f4f8 50%, #f0fdfa 100%);
-      color: var(--navy-dark);
-      min-height: 100vh;
-      padding-bottom: 60px;
+      margin: 0; font-family: var(--f-th); color: #e7ebf7; font-size: 15.5px; line-height: 1.6; min-height: 100vh;
+      background:
+        radial-gradient(1100px 650px at 55% -12%, rgba(52, 94, 200, .38), transparent 62%),
+        radial-gradient(800px 600px at 105% 105%, rgba(28, 58, 133, .45), transparent 60%),
+        linear-gradient(180deg, #0a1738 0%, #060e26 55%, #040a1c 100%);
+      background-attachment: fixed;
+      overflow-x: clip;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    ::selection { background: rgba(212, 167, 60, .35); }
+    [hidden] { display: none !important; }
+
+    /* ---------- ดาว + หิมะ ---------- */
+    #snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+    #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    #stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff6d8; opacity: 0; animation: twinkleStar var(--t, 4s) ease-in-out infinite; animation-delay: var(--d, 0s); box-shadow: 0 0 6px rgba(255, 236, 180, .8); }
+    @keyframes twinkleStar { 0%, 100% { opacity: 0; transform: scale(.6); } 50% { opacity: var(--o, .7); transform: scale(1); } }
+
+    /* ---------- ไอคอนเคลื่อนไหว ---------- */
+    .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; overflow: visible; }
+    .ico .fill { fill: currentColor; stroke: none; }
+    .ico .spin, .ico .spin-rev, .ico .pulse, .ico .twinkle, .ico .lid { transform-box: fill-box; transform-origin: center; }
+    .ico .spin { animation: spin 10s linear infinite; }
+    .ico .bounce { animation: bounceY 1.8s var(--ease) infinite; }
+    .ico .bob { animation: bob 2.8s ease-in-out infinite; }
+    .ico .pulse { animation: pulseRing 2.2s ease-out infinite; }
+    .ico .twinkle { animation: twinkle 2.6s ease-in-out infinite; }
+    .ico .ecg { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ecg 2.6s linear infinite; }
+    .ico .draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: drawLoop 3.6s ease-in-out infinite; }
+    .ico .lid { transform-origin: 15% 100%; transition: transform .3s var(--ease); }
+    button:hover .ico .lid { transform: rotate(-22deg) translate(-1px, -1px); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes bounceY { 0%, 100% { transform: translateY(-1.5px); } 50% { transform: translateY(1.8px); } }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+    @keyframes pulseRing { 0% { transform: scale(.55); opacity: 1; } 80%, 100% { transform: scale(1.25); opacity: 0; } }
+    @keyframes twinkle { 0%, 100% { transform: scale(.75) rotate(0); opacity: .7; } 50% { transform: scale(1.12) rotate(36deg); opacity: 1; } }
+    @keyframes ecg { to { stroke-dashoffset: -1; } }
+    @keyframes drawLoop { 0% { stroke-dashoffset: 1; } 35%, 100% { stroke-dashoffset: 0; } }
+
+    /* ---------- ลายทอง / กรอบ ---------- */
+    .orn-strokes { stroke: var(--orn, url(#gGold)); stroke-width: 2.3; }
+    .orn-fills { fill: var(--orn, url(#gGold)); }
+    .orn-hole { fill: var(--orn-hole, #0a1838); }
+    .orn-strokes path { stroke-dasharray: 1; animation: ornDraw 2.4s var(--ease) both; }
+    @keyframes ornDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    .dark-orn { --orn: url(#gGoldDark); --orn-hole: #fbf6ea; }
+    .frame {
+      position: relative; border: 1px solid var(--line); border-radius: 8px;
+      background: linear-gradient(180deg, rgba(24, 50, 116, .55), rgba(9, 20, 50, .82));
+      box-shadow: inset 0 0 0 5px rgba(8, 18, 46, .75), inset 0 0 0 6px rgba(212, 167, 60, .22), 0 22px 40px -24px rgba(0, 0, 0, .9);
+    }
+    .frame > .corner, .modal > .corner { position: absolute; width: var(--cs, 74px); height: var(--cs, 74px); pointer-events: none; z-index: 2; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)); }
+    .corner.tl { left: -7px; top: -7px; }
+    .corner.tr { right: -7px; top: -7px; transform: scaleX(-1); }
+    .corner.bl { left: -7px; bottom: -7px; transform: scaleY(-1); }
+    .corner.br { right: -7px; bottom: -7px; transform: scale(-1, -1); }
+    .modal > .corner { filter: none; }
+    .divider { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 6px auto 0; max-width: 520px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+    .divider::after { background: linear-gradient(90deg, var(--gold), transparent); }
+    .divider svg { width: min(240px, 58vw); height: auto; flex: none; }
+    .dark-orn.divider::before { background: linear-gradient(90deg, transparent, var(--gold-d)); }
+    .dark-orn.divider::after { background: linear-gradient(90deg, var(--gold-d), transparent); }
+
+    .gold-text { background: linear-gradient(100deg, #fff4cf 0%, #f1d68a 22%, #c99a35 40%, #fff1bf 52%, #d8ab45 68%, #f6df9c 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: goldShift 7s ease-in-out infinite; }
+    @keyframes goldShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    .deco { font-family: var(--f-deco); letter-spacing: .28em; text-transform: uppercase; }
+
+    /* ---------- เส้นแสงวิ่ง / การ์ดคลี่ / เอียงตามเมาส์ ---------- */
+    @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    .glow-run { --c1: #ffd977; --c2: #6fd8ff; }
+    .glow-run::before {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.6px; pointer-events: none; z-index: 3;
+      background: conic-gradient(from var(--ang), transparent 0deg 40deg, var(--c1) 80deg, transparent 112deg 220deg, var(--c2) 262deg, transparent 292deg 360deg);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      filter: drop-shadow(0 0 4px var(--c1)) drop-shadow(0 0 7px rgba(111, 216, 255, .5)); animation: runAng 6.5s linear infinite;
+    }
+    .glow-run.slow::before { animation-duration: 10s; }
+    @keyframes runAng { to { --ang: 360deg; } }
+    .unfold { opacity: 0; scale: .94 .16; transform-origin: 50% 0; transition: opacity .55s ease, scale .95s cubic-bezier(.2, .9, .25, 1.12); transition-delay: var(--ud, 0s); }
+    .unfold.in { opacity: 1; scale: 1 1; }
+    .tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .28s ease-out; transform-style: preserve-3d; }
+    .glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 4; opacity: 0; transition: opacity .35s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 52%); }
+    .tilt:hover .glare { opacity: 1; }
+    .hot { box-shadow: inset 0 0 26px rgba(217, 178, 87, .22); }
+
+    /* ---------- โครงหน้า ---------- */
+    .wrap { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 0 14px 40px; }
+    .hero { text-align: center; padding: 26px 6px 4px; }
+    .unit-badge { display: inline-flex; gap: 7px; align-items: center; padding: 5px 15px; border-radius: 999px; border: 1px solid var(--line); background: rgba(212, 167, 60, .08); color: var(--gold-l); font-size: 13.5px; }
+    .unit-badge .ico { width: 17px; height: 17px; }
+    .hero .emblem { display: block; width: 86px; height: 86px; margin: 14px auto 0; filter: drop-shadow(0 0 20px rgba(241, 214, 138, .35)); }
+    .em-ring { transform-origin: 50px 50px; animation: spin 40s linear infinite; }
+    .em-pulse { transform-origin: 50px 52px; animation: emPulse 2.6s ease-out infinite; }
+    @keyframes emPulse { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }
+    .em-drop { animation: dropFall 2.6s ease-in infinite; }
+    @keyframes dropFall { 0% { transform: translateY(-4px); opacity: 0; } 25% { opacity: 1; } 75% { transform: translateY(1px); opacity: 1; } 100% { transform: translateY(2px); opacity: 0; } }
+    .hero .deco { font-size: 11.5px; color: var(--gold); margin-top: 8px; }
+    .hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(25px, 5.6vw, 36px); line-height: 1.3; margin: 4px 0 2px; text-wrap: balance; }
+    .hero .sub { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; display: flex; gap: 6px; justify-content: center; align-items: center; }
+    .hero .sub .ico { width: 17px; height: 17px; color: var(--gold-l); }
+
+    .tabs { display: flex; gap: 10px; justify-content: center; margin: 20px 0 22px; flex-wrap: wrap; }
+    .chip { padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .03); color: #cfd6ee; cursor: pointer; font-size: 15px; font-weight: 600; transition: all .25s; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+    .chip .ico { width: 19px; height: 19px; color: var(--gold-l); }
+    .chip b { font-family: var(--f-deco); font-size: 13px; color: var(--gold); min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: rgba(212, 167, 60, .12); }
+    .chip:hover { border-color: var(--line); }
+    .chip.on { background: linear-gradient(180deg, #fbe8ad, #d4a73c); color: #1a1405; border-color: #f7dc94; box-shadow: 0 8px 20px -10px rgba(212, 167, 60, .8); }
+    .chip.on .ico { color: #1a1405; }
+    .chip.on b { background: rgba(26, 20, 5, .14); color: #1a1405; }
+    @media (max-width: 520px) {
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .chip { justify-content: center; padding: 8px 8px; font-size: 14px; gap: 6px; line-height: 1.3; text-align: center; }
+      .chip .ico { width: 17px; height: 17px; }
+      .chip b { min-width: 20px; height: 20px; font-size: 12px; }
     }
 
-    .app-header {
-      background: linear-gradient(135deg, var(--navy-dark) 0%, #00695c 100%);
-      color: #ffffff;
-      border-radius: 0 0 28px 28px;
-      padding: 24px 16px;
-      box-shadow: 0 8px 24px rgba(15, 41, 66, 0.15);
-      margin-bottom: 24px;
+    .panel { padding: 22px clamp(14px, 3vw, 26px) 20px; --cs: 58px; margin-bottom: 24px; }
+    .panel h3 { margin: 0 0 2px; font-family: var(--f-head); font-size: 19.5px; font-weight: 700; display: flex; gap: 10px; align-items: center; color: #f6f0dc; line-height: 1.4; }
+    .panel h3 .ico { color: var(--gold-l); }
+    .panel .hint { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
+    .num { font-family: var(--f-deco); color: var(--gold); font-weight: 700; }
+
+    /* ---------- แถวผลตรวจ ---------- */
+    .test-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: rgba(255, 255, 255, .03); margin-bottom: 10px; transition: border-color .25s; }
+    .test-row:hover { border-color: var(--line); }
+    .t-name b { display: block; font-family: var(--f-deco); letter-spacing: .05em; color: var(--gold-l); font-size: 16px; font-weight: 700; }
+    .t-name small { color: var(--muted); font-size: 13.5px; }
+    .seg { display: inline-flex; gap: 8px; position: relative; }
+    .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .seg label { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .04); color: #cfd6ee; cursor: pointer; font-weight: 600; font-size: 14.5px; transition: all .25s; min-height: 42px; }
+    .seg label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .7; }
+    .seg label:hover { border-color: var(--line); }
+    .seg input:focus-visible + label { outline: 2px solid var(--gold-l); outline-offset: 2px; }
+    .seg input:checked + label.pos { background: linear-gradient(180deg, #ff9a9a, #c63f3f); border-color: #ffb8b8; color: #fff; box-shadow: 0 6px 18px -8px rgba(255, 90, 90, .9); }
+    .seg input:checked + label.neg { background: linear-gradient(180deg, #6de6b9, #1f9f74); border-color: #a5f2d5; color: #03261a; box-shadow: 0 6px 18px -8px rgba(67, 211, 158, .9); }
+    .seg input:checked + label::before { background: currentColor; opacity: 1; }
+
+    /* ---------- การ์ดแปลผล ---------- */
+    .res { position: relative; margin-top: 14px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--line-2); border-left: 4px solid var(--c); animation: pop .4s var(--ease) both; }
+    .res.ok { --c: var(--ok); background: linear-gradient(180deg, rgba(67, 211, 158, .12), rgba(67, 211, 158, .03)); }
+    .res.bad { --c: var(--bad); --c1: #ff9b9b; --c2: #ffd977; background: linear-gradient(180deg, rgba(255, 123, 123, .14), rgba(255, 123, 123, .04)); }
+    .res.warn { --c: var(--warn); background: linear-gradient(180deg, rgba(245, 192, 74, .13), rgba(245, 192, 74, .03)); }
+    .res h4 { margin: 0 0 8px; font-size: 16.5px; font-weight: 700; color: var(--c); display: flex; gap: 9px; align-items: flex-start; line-height: 1.45; }
+    .res h4 .ico { margin-top: 1px; }
+    .res p, .res li { font-size: 14.5px; color: #dfe5f5; }
+    .res p { margin: 0 0 6px; }
+    .res p:last-child { margin-bottom: 0; }
+    .res ul { margin: 0; padding-left: 20px; }
+    .res li + li { margin-top: 4px; }
+    .res strong { color: #fff; }
+    @keyframes pop { from { transform: translateY(14px) scale(.97); opacity: 0; } }
+
+    /* ---------- ฟอร์ม ---------- */
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+    .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c6 { grid-column: span 6; } .c8 { grid-column: span 8; } .c12 { grid-column: 1 / -1; }
+    @media (max-width: 640px) { .grid > * { grid-column: 1 / -1; } }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 14px; color: #cbd3ee; font-weight: 500; display: flex; gap: 7px; align-items: center; }
+    .field label .ico { width: 17px; height: 17px; color: var(--gold-l); }
+    .req { color: #ff9b9b; }
+    .inp { width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .05); color: #fff; outline: 0; font-size: 16px; transition: border-color .2s, box-shadow .2s; }
+    .inp::placeholder { color: #7f88aa; }
+    .inp:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 167, 60, .15); }
+    .inp[readonly] { background: rgba(212, 167, 60, .07); color: var(--gold-l); border-style: dashed; }
+    input[type=date].inp { color-scheme: dark; }
+    select.inp option { background: #0c1b44; color: #fff; }
+    .inp.err { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(255, 123, 123, .2); }
+    .auto-box { border: 1px dashed var(--line); border-radius: 12px; padding: 14px; background: rgba(212, 167, 60, .04); }
+    .auto-box .ttl { color: var(--gold-l); font-weight: 600; display: flex; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 15px; }
+    .auto-box .ttl .ico { width: 19px; height: 19px; }
+    .auto-box .field label { font-size: 13px; color: var(--muted); }
+
+    /* ---------- ปุ่ม ---------- */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; font-weight: 600; font-size: 15px; line-height: 1.2; position: relative; overflow: hidden; transition: transform .2s, box-shadow .3s, background .3s; text-decoration: none; white-space: nowrap; min-height: 44px; }
+    .btn .ico { width: 19px; height: 19px; }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--gold-l); outline-offset: 2px; }
+    .btn-gold { color: #1d1505; background: linear-gradient(180deg, #fbe9ae 0%, #e3bd5c 48%, #c39232 100%); border-color: #f7dc94; box-shadow: 0 8px 20px -10px rgba(212, 167, 60, .8), inset 0 1px 0 rgba(255, 255, 255, .6); }
+    .btn-gold::after { content: ''; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .7), transparent); transform: skewX(-20deg); animation: shine 4.5s ease-in-out infinite; }
+    @keyframes shine { 0%, 60% { left: -70%; } 100% { left: 130%; } }
+    .btn-gold:hover { box-shadow: 0 10px 26px -8px rgba(212, 167, 60, .95), inset 0 1px 0 rgba(255, 255, 255, .6); }
+    .btn-ghost { color: var(--gold-l); border-color: var(--line); background: rgba(212, 167, 60, .05); }
+    .btn-ghost:hover { background: rgba(212, 167, 60, .14); border-color: var(--gold); }
+    .btn-navy { color: var(--gold-l); background: linear-gradient(180deg, #183273, #0c1b46); border-color: #2a4790; }
+    .btn-navy:hover { box-shadow: 0 8px 20px -10px rgba(12, 27, 70, .9); }
+    .btn-line { color: var(--ink); border-color: #d6bf86; background: #fffaf0; }
+    .btn-line:hover { background: #fff3d6; }
+    .btn-danger { color: #fff; background: linear-gradient(180deg, #d65a5a, #a83333); border-color: #e98a8a; }
+    .btn-sm { padding: 7px 12px; font-size: 14px; border-radius: 10px; min-height: 38px; }
+    .btn-xl { width: 100%; padding: 15px 18px; font-size: 18px; border-radius: 14px; min-height: 58px; }
+    .btn-xl .ico { width: 23px; height: 23px; }
+    .action-hint { text-align: center; color: var(--muted); font-size: 13.5px; margin: 10px 0 0; }
+    .icon-btn { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--gold-l); cursor: pointer; transition: all .25s; flex: none; }
+    .icon-btn .ico { width: 19px; height: 19px; }
+    .icon-btn:hover { background: rgba(212, 167, 60, .14); border-color: var(--gold); transform: translateY(-1px); }
+    .icon-btn.del:hover { border-color: #e98a8a; color: #ffb4b4; background: rgba(214, 90, 90, .15); }
+
+    /* ---------- ใบนัดในเครื่อง ---------- */
+    .hist-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .ticket { position: relative; padding: 16px 16px 14px; margin-bottom: 14px; border-radius: 10px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(28, 58, 133, .45), rgba(10, 22, 56, .8)); --cs: 40px; }
+    .tk-name { font-family: var(--f-head); font-size: 18px; font-weight: 700; color: var(--gold-l); display: flex; gap: 8px; align-items: center; }
+    .tk-name .ico { width: 19px; height: 19px; }
+    .tk-meta { color: var(--muted); font-size: 13.5px; }
+    .dose-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+    .dchip { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .04); color: #dfe5f5; }
+    .dchip b { color: var(--gold); font-family: var(--f-deco); font-size: 11.5px; margin-right: 5px; }
+    .tk-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .empty { text-align: center; color: var(--muted); padding: 30px 10px 22px; }
+    .empty .ico { width: 46px; height: 46px; color: var(--gold-d); display: block; margin: 0 auto 8px; }
+
+    /* ---------- หน้าต่าง (กระดาษครีมขอบทอง) ---------- */
+    .modal-wrap { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(2, 6, 20, .66); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: fadeIn .25s both; }
+    .modal-wrap.out { animation: fadeOut .22s both; }
+    @keyframes fadeIn { from { opacity: 0; } }
+    @keyframes fadeOut { to { opacity: 0; } }
+    .modal { position: relative; width: min(760px, 100%); max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); display: flex; flex-direction: column; border-radius: 10px; color: var(--ink); --cs: 64px;
+      background: linear-gradient(180deg, #fffdf6, #f8efd8); box-shadow: 0 0 0 1px #e3c97f, 0 0 0 6px #0b1a44, 0 0 0 7px rgba(212, 167, 60, .6), 0 40px 80px -20px rgba(0, 0, 0, .9); animation: pop .35s var(--ease) both; }
+    .modal.sm { width: min(440px, 100%); }
+    .modal.glow-run { --c1: #d29a2a; --c2: #3a8ee0; }
+    .modal.glow-run::before { z-index: 4; }
+    .m-close { position: absolute; right: 12px; top: 12px; z-index: 6; color: var(--gold-dd); border-color: #e3c97f; background: #fff8e6; }
+    .m-close:hover { background: #fff0cc; border-color: var(--gold); }
+    .m-head { padding: 22px 26px 4px; text-align: center; }
+    .m-head .deco { font-size: 11px; color: var(--gold-d); }
+    .m-head h3 { margin: 2px 0 0; font-family: var(--f-head); font-weight: 700; font-size: 22px; color: #0f1a40; }
+    .m-meta { color: var(--muted-2); font-size: 13.5px; margin-top: 2px; }
+    .m-body { padding: 12px 22px; overflow-y: auto; flex: 1; overscroll-behavior: contain; }
+    .m-foot { padding: 12px 22px 20px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid #ead9ab; position: relative; z-index: 5; }
+    .m-foot .btn { flex: 1 1 0; min-height: 50px; font-size: 16px; }
+    .pdf-stage { border-radius: 8px; padding: 12px; background: linear-gradient(180deg, #e9dcb9, #dccb9f); box-shadow: inset 0 0 0 1px #d6bf86; }
+    .pdf-paper { display: block; width: 100%; max-width: 600px; margin: 0 auto; border-radius: 3px; box-shadow: 0 16px 36px -14px rgba(10, 20, 50, .75), 0 0 0 1px rgba(154, 112, 35, .5); }
+    .note { display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-bottom: 12px; background: #fff3d6; border: 1px solid #e3c97f; color: #5c430f; line-height: 1.5; }
+    .note .ico { width: 19px; height: 19px; color: var(--gold-d); margin-top: 1px; }
+    .note a { color: #8a5a00; font-weight: 700; }
+    .confirm-msg { text-align: center; color: var(--ink-2); padding: 4px 0 8px; }
+    .confirm-msg b { color: #0f1a40; }
+    .ld { text-align: center; padding: 30px 20px 26px; }
+    .ld .emblem { width: 96px; height: 96px; filter: drop-shadow(0 0 16px rgba(212, 167, 60, .35)); }
+    .ld .ring { animation: spin 1.4s linear infinite; transform-origin: 50px 50px; }
+    .ld p { color: var(--gold-d); font-family: var(--f-deco); letter-spacing: .3em; font-size: 12px; margin: 12px 0 2px; }
+    .ld h3 { margin: 0; font-family: var(--f-head); color: #0f1a40; font-size: 19px; }
+    @media (max-width: 600px) {
+      .modal-wrap { padding: 10px; }
+      .modal { max-height: calc(100dvh - 20px); --cs: 52px; }
+      .m-head { padding: 18px 46px 2px; }
+      .m-body { padding: 10px 14px; }
+      .m-foot { padding: 10px 14px 16px; }
     }
 
-    .badge-unit {
-      background-color: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #ffffff;
-      font-weight: 500;
-      padding: 6px 14px;
-      border-radius: 50px;
-      font-size: 0.85rem;
-    }
+    /* ---------- แจ้งเตือน ---------- */
+    #toasts { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; width: min(92vw, 460px); pointer-events: none; }
+    .toast { display: flex; gap: 10px; align-items: center; padding: 12px 18px; border-radius: 14px; background: linear-gradient(180deg, #132a66, #0a1840); border: 1px solid var(--line); color: #fff; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .9); animation: toastIn .4s var(--ease) both; pointer-events: auto; font-size: 14.5px; }
+    .toast .ico { color: var(--gold-l); }
+    .toast.bad { border-color: rgba(255, 123, 123, .6); }
+    .toast.bad .ico { color: var(--bad); }
+    .toast.out { animation: toastOut .35s both; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+    @keyframes toastOut { to { opacity: 0; transform: translateY(10px); } }
 
-    .custom-card {
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid rgba(0, 137, 123, 0.15);
-      border-radius: 22px;
-      box-shadow: 0 10px 30px rgba(0, 105, 92, 0.07);
-      padding: 22px;
-      margin-bottom: 22px;
-    }
+    .foot { text-align: center; color: var(--muted-2); font-size: 12.5px; margin-top: 8px; }
+    .foot .deco { font-size: 10.5px; color: var(--gold-d); display: block; margin-bottom: 2px; }
 
-    .section-title {
-      font-weight: 600;
-      color: var(--navy-dark);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.15rem;
-      margin-bottom: 18px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--mint-light);
-    }
-
-    .section-title i {
-      color: var(--mint-primary);
-      font-size: 1.35rem;
-    }
-
-    .test-box {
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-
-    .btn-check + .btn-outline-danger,
-    .btn-check + .btn-outline-success {
-      border-radius: 12px;
-      font-weight: 500;
-      padding: 8px 18px;
-      border-width: 2px;
-    }
-
-    .result-card-positive {
-      background-color: #fff5f5;
-      border-left: 6px solid #e53e3e;
-      border-radius: 16px;
-      padding: 18px;
-      margin-top: 16px;
-    }
-
-    .result-card-negative {
-      background-color: #f0fdfa;
-      border-left: 6px solid #00897b;
-      border-radius: 16px;
-      padding: 18px;
-      margin-top: 16px;
-    }
-
-    .result-card-warning {
-      background-color: #fffbeb;
-      border-left: 6px solid #d97706;
-      border-radius: 16px;
-      padding: 18px;
-      margin-top: 16px;
-    }
-
-    .form-control, .form-select {
-      border-radius: 12px;
-      padding: 10px 14px;
-      border: 1.5px solid #cbd5e1;
-      font-size: 0.98rem;
-    }
-
-    .form-control:focus, .form-select:focus {
-      border-color: var(--mint-primary);
-      box-shadow: 0 0 0 0.25rem rgba(0, 137, 123, 0.18);
-    }
-
-    .form-control[readonly] {
-      background-color: #f1f5f9;
-      font-weight: 500;
-      color: #334155;
-    }
-
-    .btn-mint {
-      background: linear-gradient(135deg, #00897b 0%, #00695c 100%);
-      color: white;
-      border: none;
-      border-radius: 14px;
-      padding: 12px 12px;
-      font-weight: 600;
-      box-shadow: 0 6px 15px rgba(0, 137, 123, 0.25);
-    }
-
-    .btn-mint:hover { color: white; opacity: 0.95; }
-
-    .btn-navy {
-      background: linear-gradient(135deg, #0f2942 0%, #1e3a8a 100%);
-      color: white;
-      border: none;
-      border-radius: 14px;
-      padding: 12px 12px;
-      font-weight: 600;
-      box-shadow: 0 6px 15px rgba(15, 41, 66, 0.2);
-    }
-
-    .btn-navy:hover { color: white; opacity: 0.95; }
-
-    .btn-share {
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: white;
-      border: none;
-      border-radius: 14px;
-      padding: 12px 12px;
-      font-weight: 600;
-      box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25);
-    }
-
-    .btn-share:hover { color: white; opacity: 0.95; }
-
-    .history-item {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-
-    /* =========================================================================
-       สไตล์เอกสาร PDF: ฟอนต์ TH Sarabun ขนาด 16pt หน้ากระดาษ A4 แนวตั้ง พอดีหน้า
-       ========================================================================= */
-    .pdf-a4-portrait {
-      font-family: 'Sarabun', sans-serif !important;
-      font-size: 16pt !important;
-      line-height: 1.45 !important;
-      color: #000000 !important;
-      background: #ffffff !important;
-      width: 680px; /* สัดส่วนความกว้างพอดีหน้ากระดาษ A4 แนวตั้งเมื่อแปลงเป็น PDF */
-      max-width: 100%;
-      margin: 0 auto;
-      padding: 28px 32px;
-      box-sizing: border-box;
-    }
-
-    .pdf-a4-portrait .doc-org {
-      font-size: 16pt;
-      font-weight: 700;
-      text-align: center;
-      color: #0f2942;
-      margin-bottom: 2px;
-    }
-
-    .pdf-a4-portrait .doc-title {
-      font-size: 18pt;
-      font-weight: 700;
-      text-align: center;
-      color: #00695c;
-      border-bottom: 1.5px solid #00897b;
-      padding-bottom: 8px;
-      margin-bottom: 16px;
-    }
-
-    .pdf-a4-portrait .info-row {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      font-size: 16pt;
-      margin-bottom: 8px;
-    }
-
-    .pdf-a4-portrait .lab-box {
-      border: 1px solid #64748b;
-      background-color: #f8fafc;
-      border-radius: 6px;
-      padding: 8px 14px;
-      font-size: 15pt;
-      margin-top: 8px;
-      margin-bottom: 16px;
-    }
-
-    .pdf-a4-portrait table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      margin-bottom: 18px;
-      font-size: 15pt;
-    }
-
-    .pdf-a4-portrait th,
-    .pdf-a4-portrait td {
-      border: 1px solid #1e293b;
-      padding: 8px 6px;
-      text-align: center;
-      vertical-align: middle;
-    }
-
-    .pdf-a4-portrait th {
-      background-color: #e0f2f1;
-      color: #000000;
-      font-weight: 700;
-    }
-
-    .pdf-a4-portrait .note-section {
-      font-size: 15pt;
-      line-height: 1.45;
-      margin-top: 12px;
-      padding: 10px 14px;
-      background-color: #f8fafc;
-      border-left: 4px solid #00897b;
-    }
-
-    .pdf-a4-portrait .sign-section {
-      margin-top: 32px;
-      display: flex;
-      justify-content: flex-end;
-      font-size: 16pt;
-    }
-
-    .pdf-a4-portrait .sign-box {
-      text-align: center;
-      min-width: 240px;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+      .unfold { opacity: 1; scale: 1 1; }
     }
   </style>
 </head>
 
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gGold" x1="0" y1="0" x2="140" y2="140" gradientUnits="userSpaceOnUse" spreadMethod="reflect">
+      <stop offset="0" stop-color="#fff3c6"/><stop offset=".3" stop-color="#ecc865"/><stop offset=".55" stop-color="#a97b26"/><stop offset=".8" stop-color="#f5dc93"/><stop offset="1" stop-color="#c79a3a"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-140 -140;140 140;-140 -140" dur="9s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="gGoldDark" x1="0" y1="0" x2="140" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d9ae4e"/><stop offset=".45" stop-color="#9a7023"/><stop offset="1" stop-color="#c69737"/>
+    </linearGradient>
+    <linearGradient id="gGoldH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c69737" stop-opacity="0"/><stop offset=".2" stop-color="#e9c467"/><stop offset=".5" stop-color="#fff0c0"/><stop offset=".8" stop-color="#e9c467"/><stop offset="1" stop-color="#c69737" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c8"/><stop offset=".45" stop-color="#e2b955"/><stop offset="1" stop-color="#a57a28"/>
+    </linearGradient>
+    <symbol id="orn-corner" viewBox="0 0 140 140"><g class="orn-strokes" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" d="M14.0 10.0 C14.7 10.0 16.7 10.0 18.1 10.0 C19.5 10.0 20.8 10.0 22.2 10.0 C23.6 10.0 24.9 10.0 26.3 10.0 C27.7 10.0 29.0 10.0 30.4 10.0 C31.8 10.0 33.1 10.0 34.5 10.0 C35.9 10.0 37.2 10.0 38.6 10.0 C40.0 10.0 41.3 10.0 42.7 10.0 C44.1 10.0 45.4 10.0 46.8 10.0 C48.2 10.0 49.5 10.0 50.9 10.0 C52.3 10.0 53.6 10.0 55.0 10.0 C56.4 10.0 57.7 10.0 59.1 10.0 C60.5 10.0 61.8 10.0 63.2 10.0 C64.6 10.0 65.9 10.0 67.3 10.0 C68.7 10.0 70.0 10.0 71.4 10.0 C72.8 10.0 74.1 10.0 75.5 10.0 C76.9 10.0 78.2 10.0 79.6 10.0 C81.0 10.0 82.3 10.0 83.7 10.0 C85.1 10.0 86.4 10.0 87.8 10.0 C89.2 10.0 90.5 10.0 91.9 10.0 C93.3 10.0 94.9 9.9 96.0 10.0 C97.1 10.1 97.6 10.4 98.4 10.7 C99.2 11.0 99.9 11.4 100.5 11.8 C101.2 12.2 101.8 12.7 102.4 13.2 C102.9 13.8 103.4 14.3 103.8 14.9 C104.2 15.5 104.6 16.2 104.9 16.8 C105.2 17.5 105.4 18.1 105.6 18.8 C105.7 19.5 105.8 20.1 105.8 20.8 C105.8 21.4 105.8 22.1 105.7 22.7 C105.6 23.3 105.4 24.0 105.2 24.5 C105.0 25.1 104.8 25.6 104.4 26.2 C104.1 26.7 103.8 27.1 103.4 27.5 C103.0 28.0 102.6 28.3 102.2 28.7 C101.7 29.0 101.3 29.3 100.8 29.5 C100.3 29.7 99.8 29.9 99.3 30.0 C98.8 30.2 98.3 30.2 97.9 30.3 C97.4 30.3 96.9 30.3 96.4 30.2 C95.9 30.2 95.5 30.1 95.1 29.9 C94.6 29.8 94.2 29.6 93.8 29.4 C93.4 29.2 93.1 28.9 92.8 28.6 C92.4 28.4 92.2 28.0 91.9 27.7 C91.7 27.4 91.4 27.1 91.3 26.7 C91.1 26.4 90.9 26.0 90.8 25.6 C90.7 25.3 90.6 24.9 90.6 24.5 C90.6 24.2 90.6 23.8 90.6 23.5 C90.7 23.1 90.7 22.8 90.8 22.4 C90.9 22.1 91.0 21.8 91.2 21.5 C91.4 21.2 91.5 21.0 91.7 20.7 C91.9 20.5 92.2 20.2 92.4 20.0 C92.6 19.8 92.9 19.7 93.1 19.5 C93.4 19.4 93.7 19.3 93.9 19.2 C94.2 19.1 94.5 19.0 94.7 19.0 C95.0 19.0 95.3 19.0 95.5 19.0 C95.8 19.0 96.1 19.1 96.3 19.1 C96.5 19.2 96.8 19.3 97.0 19.4 C97.2 19.5 97.4 19.6 97.6 19.8 C97.8 19.9 98.0 20.1 98.1 20.2 C98.3 20.4 98.4 20.6 98.5 20.8 C98.6 21.0 98.7 21.2 98.8 21.4 C98.9 21.6 98.9 21.8 98.9 22.0 C99.0 22.2 99.0 22.4 99.0 22.6 C99.0 22.8 98.9 23.0 98.9 23.1 C98.9 23.3 98.8 23.5 98.7 23.7 C98.6 23.8 98.5 24.0 98.4 24.1 C98.3 24.3 98.2 24.5 98.1 24.5"/>
+<path pathLength="1" d="M10.0 14.0 C10.0 14.7 10.0 16.7 10.0 18.1 C10.0 19.5 10.0 20.8 10.0 22.2 C10.0 23.6 10.0 24.9 10.0 26.3 C10.0 27.7 10.0 29.0 10.0 30.4 C10.0 31.8 10.0 33.1 10.0 34.5 C10.0 35.9 10.0 37.2 10.0 38.6 C10.0 40.0 10.0 41.3 10.0 42.7 C10.0 44.1 10.0 45.4 10.0 46.8 C10.0 48.2 10.0 49.5 10.0 50.9 C10.0 52.3 10.0 53.6 10.0 55.0 C10.0 56.4 10.0 57.7 10.0 59.1 C10.0 60.5 10.0 61.8 10.0 63.2 C10.0 64.6 10.0 65.9 10.0 67.3 C10.0 68.7 10.0 70.0 10.0 71.4 C10.0 72.8 10.0 74.1 10.0 75.5 C10.0 76.9 10.0 78.2 10.0 79.6 C10.0 81.0 10.0 82.3 10.0 83.7 C10.0 85.1 10.0 86.4 10.0 87.8 C10.0 89.2 10.0 90.5 10.0 91.9 C10.0 93.3 9.9 94.9 10.0 96.0 C10.1 97.1 10.4 97.6 10.7 98.4 C11.0 99.2 11.4 99.9 11.8 100.5 C12.2 101.2 12.7 101.8 13.2 102.4 C13.8 102.9 14.3 103.4 14.9 103.8 C15.5 104.2 16.2 104.6 16.8 104.9 C17.5 105.2 18.1 105.4 18.8 105.6 C19.5 105.7 20.1 105.8 20.8 105.8 C21.4 105.8 22.1 105.8 22.7 105.7 C23.3 105.6 24.0 105.4 24.5 105.2 C25.1 105.0 25.6 104.8 26.2 104.4 C26.7 104.1 27.1 103.8 27.5 103.4 C28.0 103.0 28.3 102.6 28.7 102.2 C29.0 101.7 29.3 101.3 29.5 100.8 C29.7 100.3 29.9 99.8 30.0 99.3 C30.2 98.8 30.2 98.3 30.3 97.9 C30.3 97.4 30.3 96.9 30.2 96.4 C30.2 95.9 30.1 95.5 29.9 95.1 C29.8 94.6 29.6 94.2 29.4 93.8 C29.2 93.4 28.9 93.1 28.6 92.8 C28.4 92.4 28.0 92.2 27.7 91.9 C27.4 91.7 27.1 91.4 26.7 91.3 C26.4 91.1 26.0 90.9 25.6 90.8 C25.3 90.7 24.9 90.6 24.5 90.6 C24.2 90.6 23.8 90.6 23.5 90.6 C23.1 90.7 22.8 90.7 22.4 90.8 C22.1 90.9 21.8 91.0 21.5 91.2 C21.2 91.4 21.0 91.5 20.7 91.7 C20.5 91.9 20.2 92.2 20.0 92.4 C19.8 92.6 19.7 92.9 19.5 93.1 C19.4 93.4 19.3 93.7 19.2 93.9 C19.1 94.2 19.0 94.5 19.0 94.7 C19.0 95.0 19.0 95.3 19.0 95.5 C19.0 95.8 19.1 96.1 19.1 96.3 C19.2 96.5 19.3 96.8 19.4 97.0 C19.5 97.2 19.6 97.4 19.8 97.6 C19.9 97.8 20.1 98.0 20.2 98.1 C20.4 98.3 20.6 98.4 20.8 98.5 C21.0 98.6 21.2 98.7 21.4 98.8 C21.6 98.9 21.8 98.9 22.0 98.9 C22.2 99.0 22.4 99.0 22.6 99.0 C22.8 99.0 23.0 98.9 23.1 98.9 C23.3 98.9 23.5 98.8 23.7 98.7 C23.8 98.6 24.0 98.5 24.1 98.4 C24.3 98.3 24.5 98.2 24.5 98.1"/>
+<path pathLength="1" d="M36.0 10.0 C36.4 10.0 37.7 10.1 38.4 10.3 C39.2 10.5 39.9 10.8 40.6 11.1 C41.3 11.5 41.9 11.9 42.5 12.4 C43.2 12.9 43.7 13.4 44.3 14.0 C44.9 14.6 45.4 15.3 45.9 15.9 C46.5 16.6 47.0 17.3 47.5 18.0 C48.0 18.8 48.5 19.5 49.0 20.2 C49.5 21.0 50.0 21.8 50.5 22.5 C51.0 23.2 51.5 24.0 52.1 24.7 C52.6 25.4 53.1 26.1 53.7 26.8 C54.3 27.4 54.8 28.0 55.5 28.6 C56.1 29.2 56.7 29.7 57.4 30.2 C58.1 30.6 58.8 31.0 59.6 31.3 C60.3 31.6 61.4 31.9 62.0 32.0 C62.6 32.1 62.9 31.8 63.4 31.6 C63.8 31.5 64.2 31.3 64.6 31.0 C65.0 30.8 65.4 30.5 65.7 30.2 C66.0 30.0 66.3 29.6 66.6 29.3 C66.9 29.0 67.1 28.6 67.3 28.3 C67.5 27.9 67.6 27.5 67.8 27.2 C67.9 26.8 68.0 26.4 68.0 26.0 C68.1 25.6 68.1 25.2 68.1 24.9 C68.1 24.5 68.0 24.1 68.0 23.8 C67.9 23.4 67.8 23.1 67.6 22.8 C67.5 22.5 67.3 22.1 67.2 21.9 C67.0 21.6 66.8 21.3 66.5 21.1 C66.3 20.8 66.1 20.6 65.8 20.4 C65.6 20.2 65.3 20.1 65.0 19.9 C64.8 19.8 64.5 19.7 64.2 19.6 C63.9 19.5 63.6 19.5 63.3 19.4 C63.1 19.4 62.8 19.4 62.5 19.4 C62.2 19.5 61.9 19.5 61.7 19.6 C61.4 19.6 61.2 19.7 60.9 19.8 C60.7 19.9 60.5 20.1 60.3 20.2 C60.1 20.4 59.9 20.5 59.7 20.7 C59.5 20.9 59.4 21.1 59.2 21.2 C59.1 21.4 59.0 21.6 58.9 21.8 C58.8 22.1 58.7 22.3 58.7 22.5 C58.6 22.7 58.6 22.9 58.6 23.1 C58.6 23.3 58.6 23.6 58.6 23.8 C58.6 24.0 58.7 24.2 58.7 24.4 C58.8 24.5 58.8 24.7 58.9 24.9 C59.0 25.1 59.1 25.2 59.2 25.4 C59.3 25.5 59.5 25.7 59.6 25.8 C59.7 25.9 59.9 26.0 60.0 26.1 C60.2 26.2 60.3 26.3 60.5 26.4 C60.6 26.4 60.8 26.5 61.0 26.5 C61.1 26.5 61.3 26.6 61.4 26.6 C61.6 26.6 61.8 26.6 61.9 26.5 C62.1 26.5 62.2 26.5 62.4 26.4 C62.5 26.4 62.6 26.3 62.8 26.3 C62.9 26.2 63.0 26.1 63.1 26.0 C63.2 25.9 63.3 25.8 63.4 25.7 C63.5 25.6 63.6 25.5 63.6 25.4 C63.7 25.3 63.8 25.2 63.8 25.1 C63.8 25.0 63.9 24.8 63.9 24.7 C63.9 24.6 63.9 24.5 63.9 24.3 C63.9 24.2 63.9 24.1 63.9 24.0"/>
+<path pathLength="1" d="M10.0 36.0 C10.0 36.4 10.1 37.7 10.3 38.4 C10.5 39.2 10.8 39.9 11.1 40.6 C11.5 41.3 11.9 41.9 12.4 42.5 C12.9 43.2 13.4 43.7 14.0 44.3 C14.6 44.9 15.3 45.4 15.9 45.9 C16.6 46.5 17.3 47.0 18.0 47.5 C18.8 48.0 19.5 48.5 20.2 49.0 C21.0 49.5 21.8 50.0 22.5 50.5 C23.2 51.0 24.0 51.5 24.7 52.1 C25.4 52.6 26.1 53.1 26.8 53.7 C27.4 54.3 28.0 54.8 28.6 55.5 C29.2 56.1 29.7 56.7 30.2 57.4 C30.6 58.1 31.0 58.8 31.3 59.6 C31.6 60.3 31.9 61.4 32.0 62.0 C32.1 62.6 31.8 62.9 31.6 63.4 C31.5 63.8 31.3 64.2 31.0 64.6 C30.8 65.0 30.5 65.4 30.2 65.7 C30.0 66.0 29.6 66.3 29.3 66.6 C29.0 66.9 28.6 67.1 28.3 67.3 C27.9 67.5 27.5 67.6 27.2 67.8 C26.8 67.9 26.4 68.0 26.0 68.0 C25.6 68.1 25.2 68.1 24.9 68.1 C24.5 68.1 24.1 68.0 23.8 68.0 C23.4 67.9 23.1 67.8 22.8 67.6 C22.5 67.5 22.1 67.3 21.9 67.2 C21.6 67.0 21.3 66.8 21.1 66.5 C20.8 66.3 20.6 66.1 20.4 65.8 C20.2 65.6 20.1 65.3 19.9 65.0 C19.8 64.8 19.7 64.5 19.6 64.2 C19.5 63.9 19.5 63.6 19.4 63.3 C19.4 63.1 19.4 62.8 19.4 62.5 C19.5 62.2 19.5 61.9 19.6 61.7 C19.6 61.4 19.7 61.2 19.8 60.9 C19.9 60.7 20.1 60.5 20.2 60.3 C20.4 60.1 20.5 59.9 20.7 59.7 C20.9 59.5 21.1 59.4 21.2 59.2 C21.4 59.1 21.6 59.0 21.8 58.9 C22.1 58.8 22.3 58.7 22.5 58.7 C22.7 58.6 22.9 58.6 23.1 58.6 C23.3 58.6 23.6 58.6 23.8 58.6 C24.0 58.6 24.2 58.7 24.4 58.7 C24.5 58.8 24.7 58.8 24.9 58.9 C25.1 59.0 25.2 59.1 25.4 59.2 C25.5 59.3 25.7 59.5 25.8 59.6 C25.9 59.7 26.0 59.9 26.1 60.0 C26.2 60.2 26.3 60.3 26.4 60.5 C26.4 60.6 26.5 60.8 26.5 61.0 C26.5 61.1 26.6 61.3 26.6 61.4 C26.6 61.6 26.6 61.8 26.5 61.9 C26.5 62.1 26.5 62.2 26.4 62.4 C26.4 62.5 26.3 62.6 26.3 62.8 C26.2 62.9 26.1 63.0 26.0 63.1 C25.9 63.2 25.8 63.3 25.7 63.4 C25.6 63.5 25.5 63.6 25.4 63.6 C25.3 63.7 25.2 63.8 25.1 63.8 C25.0 63.8 24.8 63.9 24.7 63.9 C24.6 63.9 24.5 63.9 24.3 63.9 C24.2 63.9 24.1 63.9 24.0 63.9"/>
+<path pathLength="1" d="M72.0 10.0 C72.2 10.0 73.0 10.1 73.5 10.3 C74.0 10.4 74.5 10.7 74.9 11.0 C75.4 11.3 75.9 11.7 76.3 12.1 C76.7 12.5 77.1 13.0 77.5 13.5 C77.9 14.0 78.2 14.5 78.5 15.1 C78.8 15.6 79.1 16.2 79.3 16.8 C79.5 17.3 79.7 17.9 79.8 18.4 C79.9 19.0 80.0 19.6 80.0 20.0 C80.0 20.4 79.9 20.4 79.9 20.6 C79.8 20.7 79.7 20.9 79.6 21.1 C79.6 21.2 79.5 21.4 79.4 21.5 C79.2 21.7 79.1 21.8 79.0 21.9 C78.9 22.1 78.8 22.2 78.6 22.3 C78.5 22.4 78.4 22.5 78.2 22.6 C78.1 22.6 77.9 22.7 77.8 22.8 C77.6 22.8 77.5 22.9 77.3 22.9 C77.2 23.0 77.0 23.0 76.9 23.0 C76.7 23.0 76.6 23.0 76.4 23.0 C76.3 23.0 76.1 23.0 76.0 23.0 C75.9 22.9 75.7 22.9 75.6 22.9 C75.5 22.8 75.3 22.8 75.2 22.7 C75.1 22.6 75.0 22.6 74.9 22.5 C74.8 22.4 74.7 22.3 74.6 22.2 C74.5 22.1 74.4 22.0 74.3 22.0 C74.2 21.9 74.2 21.8 74.1 21.6 C74.0 21.5 74.0 21.4 73.9 21.3 C73.9 21.2 73.9 21.1 73.8 21.0 C73.8 20.9 73.8 20.8 73.8 20.7 C73.8 20.5 73.8 20.4 73.8 20.3 C73.8 20.2 73.8 20.1 73.8 20.0 C73.8 19.9 73.9 19.8 73.9 19.7 C73.9 19.6 74.0 19.5 74.0 19.4 C74.1 19.3 74.1 19.2 74.2 19.2 C74.2 19.1 74.3 19.0 74.3 18.9 C74.4 18.9 74.5 18.8 74.6 18.7 C74.6 18.7 74.7 18.6 74.8 18.6 C74.9 18.5 74.9 18.5 75.0 18.5 C75.1 18.4 75.2 18.4 75.3 18.4 C75.4 18.4 75.4 18.4 75.5 18.4 C75.6 18.3 75.7 18.3 75.8 18.4 C75.8 18.4 75.9 18.4 76.0 18.4 C76.1 18.4 76.2 18.4 76.2 18.4 C76.3 18.5 76.4 18.5 76.4 18.5 C76.5 18.6 76.6 18.6 76.6 18.6 C76.7 18.7 76.7 18.7 76.8 18.8 C76.8 18.8 76.9 18.9 76.9 18.9 C77.0 19.0 77.0 19.0 77.0 19.1 C77.1 19.2 77.1 19.2 77.1 19.3 C77.2 19.3 77.2 19.4 77.2 19.5 C77.2 19.5 77.2 19.6 77.2 19.6 C77.2 19.7 77.2 19.8 77.2 19.8 C77.2 19.9 77.2 20.0 77.2 20.0"/>
+<path pathLength="1" d="M10.0 72.0 C10.0 72.2 10.1 73.0 10.3 73.5 C10.4 74.0 10.7 74.5 11.0 74.9 C11.3 75.4 11.7 75.9 12.1 76.3 C12.5 76.7 13.0 77.1 13.5 77.5 C14.0 77.9 14.5 78.2 15.1 78.5 C15.6 78.8 16.2 79.1 16.8 79.3 C17.3 79.5 17.9 79.7 18.4 79.8 C19.0 79.9 19.6 80.0 20.0 80.0 C20.4 80.0 20.4 79.9 20.6 79.9 C20.7 79.8 20.9 79.7 21.1 79.6 C21.2 79.6 21.4 79.5 21.5 79.4 C21.7 79.2 21.8 79.1 21.9 79.0 C22.1 78.9 22.2 78.8 22.3 78.6 C22.4 78.5 22.5 78.4 22.6 78.2 C22.6 78.1 22.7 77.9 22.8 77.8 C22.8 77.6 22.9 77.5 22.9 77.3 C23.0 77.2 23.0 77.0 23.0 76.9 C23.0 76.7 23.0 76.6 23.0 76.4 C23.0 76.3 23.0 76.1 23.0 76.0 C22.9 75.9 22.9 75.7 22.9 75.6 C22.8 75.5 22.8 75.3 22.7 75.2 C22.6 75.1 22.6 75.0 22.5 74.9 C22.4 74.8 22.3 74.7 22.2 74.6 C22.1 74.5 22.0 74.4 22.0 74.3 C21.9 74.2 21.8 74.2 21.6 74.1 C21.5 74.0 21.4 74.0 21.3 73.9 C21.2 73.9 21.1 73.9 21.0 73.8 C20.9 73.8 20.8 73.8 20.7 73.8 C20.5 73.8 20.4 73.8 20.3 73.8 C20.2 73.8 20.1 73.8 20.0 73.8 C19.9 73.8 19.8 73.9 19.7 73.9 C19.6 73.9 19.5 74.0 19.4 74.0 C19.3 74.1 19.2 74.1 19.2 74.2 C19.1 74.2 19.0 74.3 18.9 74.3 C18.9 74.4 18.8 74.5 18.7 74.6 C18.7 74.6 18.6 74.7 18.6 74.8 C18.5 74.9 18.5 74.9 18.5 75.0 C18.4 75.1 18.4 75.2 18.4 75.3 C18.4 75.4 18.4 75.4 18.4 75.5 C18.3 75.6 18.3 75.7 18.4 75.8 C18.4 75.8 18.4 75.9 18.4 76.0 C18.4 76.1 18.4 76.2 18.4 76.2 C18.5 76.3 18.5 76.4 18.5 76.4 C18.6 76.5 18.6 76.6 18.6 76.6 C18.7 76.7 18.7 76.7 18.8 76.8 C18.8 76.8 18.9 76.9 18.9 76.9 C19.0 77.0 19.0 77.0 19.1 77.0 C19.2 77.1 19.2 77.1 19.3 77.1 C19.3 77.2 19.4 77.2 19.5 77.2 C19.5 77.2 19.6 77.2 19.6 77.2 C19.7 77.2 19.8 77.2 19.8 77.2 C19.9 77.2 20.0 77.2 20.0 77.2"/>
+<path pathLength="1" d="M10.0 10.0 C10.6 10.6 12.3 12.3 13.5 13.5 C14.7 14.7 15.8 15.8 17.0 17.0 C18.2 18.2 19.3 19.3 20.5 20.5 C21.7 21.7 23.4 23.4 24.0 24.0"/>
+</g>
+<g class="orn-fills">
+<circle cx="98.1" cy="24.5" r="2.6"/>
+<circle cx="24.5" cy="98.1" r="2.6"/>
+<circle cx="63.9" cy="24.0" r="2.0"/>
+<circle cx="24.0" cy="63.9" r="2.0"/>
+<circle cx="77.2" cy="20.0" r="1.5"/>
+<circle cx="20.0" cy="77.2" r="1.5"/>
+<path d="M80.0 9.0 C81.8 3.2 87.6 1.5 91.1 2.2 C90.1 5.6 86.0 10.0 80.0 9.0Z"/>
+<path d="M54.0 11.0 C58.9 9.2 62.9 12.4 64.1 15.3 C61.3 16.4 56.1 15.8 54.0 11.0Z"/>
+<g transform="matrix(0 1 1 0 0 0)"><path d="M80.0 9.0 C81.8 3.2 87.6 1.5 91.1 2.2 C90.1 5.6 86.0 10.0 80.0 9.0Z"/><path d="M54.0 11.0 C58.9 9.2 62.9 12.4 64.1 15.3 C61.3 16.4 56.1 15.8 54.0 11.0Z"/></g>
+<path d="M24.0 24.0 C31.4 24.0 34.7 30.3 34.6 34.6 C30.3 34.7 24.0 31.4 24.0 24.0Z M22.0 22.0 C25.1 18.4 29.7 19.2 31.9 20.9 C30.2 23.0 25.8 24.8 22.0 22.0Z M22.0 22.0 C24.8 25.8 23.0 30.2 20.9 31.9 C19.2 29.7 18.4 25.1 22.0 22.0Z"/>
+<rect x="5" y="5" width="10" height="10" transform="rotate(45 10 10)"/>
+<circle cx="10" cy="10" r="2" class="orn-hole"/>
+</g></symbol>
+    <symbol id="orn-divider" viewBox="0 0 240 44"><g class="orn-strokes" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" d="M130.0 22.0 C130.7 22.0 132.7 22.1 134.0 22.3 C135.2 22.5 136.4 22.7 137.5 23.0 C138.7 23.4 139.7 23.7 140.8 24.2 C141.8 24.6 142.8 25.0 143.7 25.5 C144.7 26.0 145.6 26.5 146.5 27.0 C147.4 27.5 148.3 28.0 149.2 28.5 C150.0 29.0 150.9 29.4 151.8 29.8 C152.6 30.3 153.5 30.6 154.4 31.0 C155.3 31.3 156.2 31.5 157.1 31.7 C158.0 31.9 159.3 32.0 160.0 32.0 C160.7 32.0 160.8 31.8 161.2 31.7 C161.5 31.5 161.9 31.4 162.2 31.2 C162.5 31.0 162.8 30.7 163.1 30.5 C163.4 30.3 163.6 30.0 163.9 29.7 C164.1 29.5 164.3 29.2 164.5 28.9 C164.6 28.6 164.8 28.3 164.9 28.0 C165.0 27.6 165.1 27.3 165.2 27.0 C165.2 26.7 165.2 26.4 165.2 26.1 C165.2 25.8 165.2 25.4 165.2 25.1 C165.1 24.9 165.0 24.6 165.0 24.3 C164.9 24.0 164.7 23.7 164.6 23.5 C164.5 23.3 164.3 23.0 164.1 22.8 C164.0 22.6 163.8 22.4 163.6 22.2 C163.4 22.1 163.2 21.9 163.0 21.8 C162.7 21.6 162.5 21.5 162.3 21.4 C162.1 21.3 161.8 21.3 161.6 21.2 C161.4 21.2 161.1 21.2 160.9 21.1 C160.7 21.1 160.4 21.1 160.2 21.2 C160.0 21.2 159.8 21.3 159.6 21.3 C159.4 21.4 159.2 21.5 159.0 21.6 C158.8 21.7 158.6 21.8 158.5 21.9 C158.3 22.0 158.2 22.2 158.0 22.3 C157.9 22.4 157.8 22.6 157.7 22.7 C157.6 22.9 157.5 23.1 157.4 23.2 C157.3 23.4 157.3 23.6 157.2 23.7 C157.2 23.9 157.2 24.1 157.2 24.3 C157.2 24.4 157.2 24.6 157.2 24.8 C157.2 24.9 157.2 25.1 157.3 25.2 C157.3 25.4 157.4 25.5 157.4 25.7 C157.5 25.8 157.6 25.9 157.7 26.1 C157.8 26.2 157.9 26.3 158.0 26.4 C158.1 26.5 158.2 26.6 158.3 26.7 C158.4 26.7 158.5 26.8 158.6 26.9 C158.8 26.9 158.9 27.0 159.0 27.0 C159.1 27.0 159.3 27.1 159.4 27.1 C159.5 27.1 159.6 27.1 159.8 27.1 C159.9 27.1 160.0 27.0 160.1 27.0 C160.2 27.0 160.3 27.0 160.4 26.9 C160.5 26.9 160.6 26.8 160.7 26.7 C160.8 26.7 160.9 26.6 161.0 26.5 C161.1 26.5 161.1 26.4 161.2 26.3 C161.3 26.2 161.3 26.1 161.4 26.0 C161.4 26.0 161.4 25.9 161.5 25.8 C161.5 25.7 161.5 25.5 161.5 25.5"/>
+<path pathLength="1" d="M110.0 22.0 C109.3 22.0 107.3 22.1 106.0 22.3 C104.8 22.5 103.6 22.7 102.5 23.0 C101.3 23.4 100.3 23.7 99.2 24.2 C98.2 24.6 97.2 25.0 96.3 25.5 C95.3 26.0 94.4 26.5 93.5 27.0 C92.6 27.5 91.7 28.0 90.8 28.5 C90.0 29.0 89.1 29.4 88.2 29.8 C87.4 30.3 86.5 30.6 85.6 31.0 C84.7 31.3 83.8 31.5 82.9 31.7 C82.0 31.9 80.7 32.0 80.0 32.0 C79.3 32.0 79.2 31.8 78.8 31.7 C78.5 31.5 78.1 31.4 77.8 31.2 C77.5 31.0 77.2 30.7 76.9 30.5 C76.6 30.3 76.4 30.0 76.1 29.7 C75.9 29.5 75.7 29.2 75.5 28.9 C75.4 28.6 75.2 28.3 75.1 28.0 C75.0 27.6 74.9 27.3 74.8 27.0 C74.8 26.7 74.8 26.4 74.8 26.1 C74.8 25.8 74.8 25.4 74.8 25.1 C74.9 24.9 75.0 24.6 75.0 24.3 C75.1 24.0 75.3 23.7 75.4 23.5 C75.5 23.3 75.7 23.0 75.9 22.8 C76.0 22.6 76.2 22.4 76.4 22.2 C76.6 22.1 76.8 21.9 77.0 21.8 C77.3 21.6 77.5 21.5 77.7 21.4 C77.9 21.3 78.2 21.3 78.4 21.2 C78.6 21.2 78.9 21.2 79.1 21.1 C79.3 21.1 79.6 21.1 79.8 21.2 C80.0 21.2 80.2 21.3 80.4 21.3 C80.6 21.4 80.8 21.5 81.0 21.6 C81.2 21.7 81.4 21.8 81.5 21.9 C81.7 22.0 81.8 22.2 82.0 22.3 C82.1 22.4 82.2 22.6 82.3 22.7 C82.4 22.9 82.5 23.1 82.6 23.2 C82.7 23.4 82.7 23.6 82.8 23.7 C82.8 23.9 82.8 24.1 82.8 24.3 C82.8 24.4 82.8 24.6 82.8 24.8 C82.8 24.9 82.8 25.1 82.7 25.2 C82.7 25.4 82.6 25.5 82.6 25.7 C82.5 25.8 82.4 25.9 82.3 26.1 C82.2 26.2 82.1 26.3 82.0 26.4 C81.9 26.5 81.8 26.6 81.7 26.7 C81.6 26.7 81.5 26.8 81.4 26.9 C81.2 26.9 81.1 27.0 81.0 27.0 C80.9 27.0 80.7 27.1 80.6 27.1 C80.5 27.1 80.4 27.1 80.2 27.1 C80.1 27.1 80.0 27.0 79.9 27.0 C79.8 27.0 79.7 27.0 79.6 26.9 C79.5 26.9 79.4 26.8 79.3 26.7 C79.2 26.7 79.1 26.6 79.0 26.5 C78.9 26.5 78.9 26.4 78.8 26.3 C78.7 26.2 78.7 26.1 78.6 26.0 C78.6 26.0 78.6 25.9 78.5 25.8 C78.5 25.7 78.5 25.5 78.5 25.5"/>
+<path pathLength="1" d="M130.0 22.0 C130.8 21.9 133.2 21.9 134.9 21.7 C136.5 21.5 138.1 21.1 139.8 20.8 C141.5 20.4 143.1 19.9 144.8 19.5 C146.5 19.0 148.2 18.4 149.9 17.9 C151.6 17.4 153.3 16.8 155.0 16.2 C156.7 15.7 158.4 15.2 160.1 14.7 C161.8 14.2 163.5 13.7 165.2 13.3 C166.9 12.9 168.5 12.5 170.2 12.3 C171.9 12.0 173.5 11.8 175.1 11.8 C176.8 11.7 179.0 11.9 180.0 12.0 C181.0 12.1 180.7 12.2 181.0 12.3 C181.4 12.4 181.7 12.6 182.0 12.7 C182.3 12.9 182.5 13.1 182.8 13.3 C183.0 13.5 183.2 13.8 183.4 14.0 C183.6 14.3 183.8 14.5 184.0 14.8 C184.1 15.1 184.2 15.4 184.3 15.6 C184.4 15.9 184.5 16.2 184.5 16.5 C184.6 16.8 184.6 17.1 184.6 17.3 C184.5 17.6 184.5 17.9 184.5 18.2 C184.4 18.4 184.3 18.7 184.2 18.9 C184.1 19.2 184.0 19.4 183.9 19.6 C183.7 19.8 183.6 20.0 183.4 20.2 C183.2 20.4 183.0 20.5 182.9 20.7 C182.7 20.8 182.5 20.9 182.3 21.0 C182.1 21.1 181.8 21.2 181.6 21.3 C181.4 21.3 181.2 21.4 181.0 21.4 C180.8 21.4 180.6 21.4 180.4 21.4 C180.2 21.4 180.0 21.3 179.8 21.3 C179.6 21.3 179.4 21.2 179.2 21.1 C179.0 21.0 178.9 20.9 178.7 20.8 C178.6 20.7 178.4 20.6 178.3 20.5 C178.2 20.3 178.0 20.2 178.0 20.0 C177.9 19.9 177.8 19.8 177.7 19.6 C177.6 19.4 177.6 19.3 177.5 19.1 C177.5 19.0 177.5 18.8 177.5 18.6 C177.4 18.5 177.5 18.3 177.5 18.2 C177.5 18.0 177.5 17.9 177.6 17.7 C177.6 17.6 177.7 17.5 177.7 17.3 C177.8 17.2 177.9 17.1 177.9 17.0 C178.0 16.9 178.1 16.8 178.2 16.7 C178.3 16.6 178.4 16.5 178.5 16.4 C178.6 16.4 178.8 16.3 178.9 16.2 C179.0 16.2 179.1 16.2 179.2 16.1 C179.3 16.1 179.5 16.1 179.6 16.1 C179.7 16.1 179.8 16.1 179.9 16.1 C180.0 16.1 180.2 16.2 180.3 16.2 C180.4 16.2 180.5 16.3 180.6 16.3 C180.7 16.4 180.7 16.4 180.8 16.5 C180.9 16.6 181.0 16.6 181.0 16.7 C181.1 16.8 181.2 16.9 181.2 17.0 C181.3 17.0 181.3 17.1 181.3 17.2 C181.4 17.3 181.4 17.4 181.4 17.5 C181.4 17.6 181.4 17.7 181.4 17.7 C181.4 17.8 181.4 18.0 181.4 18.0"/>
+<path pathLength="1" d="M110.0 22.0 C109.2 21.9 106.8 21.9 105.1 21.7 C103.5 21.5 101.9 21.1 100.2 20.8 C98.5 20.4 96.9 19.9 95.2 19.5 C93.5 19.0 91.8 18.4 90.1 17.9 C88.4 17.4 86.7 16.8 85.0 16.2 C83.3 15.7 81.6 15.2 79.9 14.7 C78.2 14.2 76.5 13.7 74.8 13.3 C73.1 12.9 71.5 12.5 69.8 12.3 C68.1 12.0 66.5 11.8 64.9 11.8 C63.2 11.7 61.0 11.9 60.0 12.0 C59.0 12.1 59.3 12.2 59.0 12.3 C58.6 12.4 58.3 12.6 58.0 12.7 C57.7 12.9 57.5 13.1 57.2 13.3 C57.0 13.5 56.8 13.8 56.6 14.0 C56.4 14.3 56.2 14.5 56.0 14.8 C55.9 15.1 55.8 15.4 55.7 15.6 C55.6 15.9 55.5 16.2 55.5 16.5 C55.4 16.8 55.4 17.1 55.4 17.3 C55.5 17.6 55.5 17.9 55.5 18.2 C55.6 18.4 55.7 18.7 55.8 18.9 C55.9 19.2 56.0 19.4 56.1 19.6 C56.3 19.8 56.4 20.0 56.6 20.2 C56.8 20.4 57.0 20.5 57.1 20.7 C57.3 20.8 57.5 20.9 57.7 21.0 C57.9 21.1 58.2 21.2 58.4 21.3 C58.6 21.3 58.8 21.4 59.0 21.4 C59.2 21.4 59.4 21.4 59.6 21.4 C59.8 21.4 60.0 21.3 60.2 21.3 C60.4 21.3 60.6 21.2 60.8 21.1 C61.0 21.0 61.1 20.9 61.3 20.8 C61.4 20.7 61.6 20.6 61.7 20.5 C61.8 20.3 62.0 20.2 62.0 20.0 C62.1 19.9 62.2 19.8 62.3 19.6 C62.4 19.4 62.4 19.3 62.5 19.1 C62.5 19.0 62.5 18.8 62.5 18.6 C62.6 18.5 62.5 18.3 62.5 18.2 C62.5 18.0 62.5 17.9 62.4 17.7 C62.4 17.6 62.3 17.5 62.3 17.3 C62.2 17.2 62.1 17.1 62.1 17.0 C62.0 16.9 61.9 16.8 61.8 16.7 C61.7 16.6 61.6 16.5 61.5 16.4 C61.4 16.4 61.2 16.3 61.1 16.2 C61.0 16.2 60.9 16.2 60.8 16.1 C60.7 16.1 60.5 16.1 60.4 16.1 C60.3 16.1 60.2 16.1 60.1 16.1 C60.0 16.1 59.8 16.2 59.7 16.2 C59.6 16.2 59.5 16.3 59.4 16.3 C59.3 16.4 59.3 16.4 59.2 16.5 C59.1 16.6 59.0 16.6 59.0 16.7 C58.9 16.8 58.8 16.9 58.8 17.0 C58.7 17.0 58.7 17.1 58.7 17.2 C58.6 17.3 58.6 17.4 58.6 17.5 C58.6 17.6 58.6 17.7 58.6 17.7 C58.6 17.8 58.6 18.0 58.6 18.0"/>
+<path pathLength="1" d="M172.0 22.0 C173.2 22.0 176.7 22.0 179.0 22.0 C181.3 22.0 183.7 22.0 186.0 22.0 C188.3 22.0 190.7 22.0 193.0 22.0 C195.3 22.0 197.7 22.0 200.0 22.0 C202.3 22.0 204.7 22.0 207.0 22.0 C209.3 22.0 211.7 22.0 214.0 22.0 C216.3 22.0 218.7 22.0 221.0 22.0 C223.3 22.0 226.8 22.0 228.0 22.0"/>
+<path pathLength="1" d="M68.0 22.0 C66.8 22.0 63.3 22.0 61.0 22.0 C58.7 22.0 56.3 22.0 54.0 22.0 C51.7 22.0 49.3 22.0 47.0 22.0 C44.7 22.0 42.3 22.0 40.0 22.0 C37.7 22.0 35.3 22.0 33.0 22.0 C30.7 22.0 28.3 22.0 26.0 22.0 C23.7 22.0 21.3 22.0 19.0 22.0 C16.7 22.0 13.2 22.0 12.0 22.0"/>
+</g><g class="orn-fills">
+<circle cx="161.5" cy="25.5" r="1.8"/><circle cx="78.5" cy="25.5" r="1.8"/>
+<circle cx="181.4" cy="18.0" r="1.6"/><circle cx="58.6" cy="18.0" r="1.6"/>
+<circle cx="230.0" cy="22.0" r="2.2"/><circle cx="10.0" cy="22.0" r="2.2"/>
+<path d="M186.0 23.0 C191.3 21.6 195.6 25.2 196.8 28.2 C193.7 29.1 188.2 28.1 186.0 23.0Z"/>
+<path d="M200.0 21.0 C201.5 16.5 206.1 15.5 208.8 16.2 C207.9 18.8 204.6 22.1 200.0 21.0Z"/>
+<g transform="matrix(-1 0 0 1 240 0)"><path d="M186.0 23.0 C191.3 21.6 195.6 25.2 196.8 28.2 C193.7 29.1 188.2 28.1 186.0 23.0Z"/><path d="M200.0 21.0 C201.5 16.5 206.1 15.5 208.8 16.2 C207.9 18.8 204.6 22.1 200.0 21.0Z"/></g>
+<rect x="114" y="16" width="12" height="12" transform="rotate(45 120 22)"/>
+<circle cx="120" cy="22" r="2.4" class="orn-hole"/>
+<path d="M120.0 15.0 C116.0 10.8 117.6 5.4 120.0 3.0 C122.4 5.4 124.0 10.8 120.0 15.0Z"/><path d="M120.0 29.0 C123.0 32.1 121.8 36.2 120.0 38.0 C118.2 36.2 117.0 32.1 120.0 29.0Z"/>
+</g></symbol>
+    <symbol id="emblem" viewBox="0 0 100 100">
+      <g class="em-ring"><circle cx="50" cy="50" r="47" fill="none" stroke="url(#gFill)" stroke-width="1.2" stroke-dasharray="1.5 4.2" stroke-linecap="round"/></g>
+      <circle cx="50" cy="50" r="42" fill="none" stroke="url(#gFill)" stroke-width="1.4"/>
+      <circle class="em-pulse" cx="50" cy="52" r="30" fill="none" stroke="#f1d68a" stroke-width="1"/>
+      <path d="M50 17 74 26.5v17.2C74 58.8 63.8 71 50 76 36.2 71 26 58.8 26 43.7V26.5z" fill="url(#gFill)" stroke="#fff3c8" stroke-width=".9"/>
+      <path d="M50 22.5 69 30v14c0 12.2-8 22.2-19 26.4C39 66.2 31 56.2 31 44V30z" fill="none" stroke="#7a5518" stroke-width=".8" opacity=".55"/>
+      <path d="M56.5 29.5C48.2 28.6 42.6 34.4 42.6 41.4c0 3.4 2 5 3.9 6 1.6.9 1.6 3 0 3.9-1.9 1-3.9 2.6-3.9 6 0 6.6 5.4 11.6 13.6 10.6 7-.9 10.4-8.6 10.4-19.1 0-10.6-3.6-18.4-10.1-19.3z" fill="#0d1d47"/>
+      <path d="M46.4 49.4c-4.6 0-7.6 3.2-7.6 7.6v6.4" fill="none" stroke="#0d1d47" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="em-drop" d="M38.8 66.2c-1.5 2-2.4 3.4-2.4 4.6a2.4 2.4 0 0 0 4.8 0c0-1.2-.9-2.6-2.4-4.6z" fill="#a8232c"/>
+      <path d="M55 34.5c-3.6 1-5.8 3.8-6 7.2" stroke="#f6dc94" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".85"/>
+    </symbol>
+  </defs>
+</svg>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div id="stars" aria-hidden="true"></div>
 
-  <!-- Header -->
-  <div class="app-header text-center">
-    <div class="container" style="max-width: 740px;">
-      <span class="badge-unit mb-2 d-inline-block">
-        <i class="bi bi-hospital me-1"></i> หน่วยไตเทียม สถาบันบำราศนราดูร
-      </span>
-      <h3 class="fw-bold mb-1 mt-1">
-        <i class="bi bi-shield-plus me-1"></i> ระบบแปลผล Hepatitis & ใบนัดวัคซีน
-      </h3>
-      <p class="mb-0 small opacity-75">
-        <i class="bi bi-lock-fill me-1"></i> บันทึกข้อมูลเฉพาะในสมาร์ทโฟนเครื่องนี้ (Offline Ready)
-      </p>
-    </div>
-  </div>
+  <div class="wrap">
+    <header class="hero">
+      <div class="unit-badge"><span data-icon="hospital"></span>หน่วยไตเทียม สถาบันบำราศนราดูร</div>
+      <svg class="emblem" viewBox="0 0 100 100" aria-hidden="true"><use href="#emblem"/></svg>
+      <div class="deco">Hepatitis · Screening</div>
+      <h1><span class="gold-text">ระบบแปลผล Hepatitis</span><br><span class="gold-text">&amp; ใบนัดวัคซีน</span></h1>
+      <div data-divider></div>
+      <p class="sub"><span data-icon="phone"></span>บันทึกข้อมูลเฉพาะในเครื่องนี้</p>
+    </header>
 
-  <div class="container" style="max-width: 740px;">
+    <nav class="tabs" role="tablist">
+      <button class="chip on" type="button" role="tab" data-tab="screening" id="screening-tab"><span data-icon="drop"></span>แปลผล &amp; ออกใบนัด</button>
+      <button class="chip" type="button" role="tab" data-tab="history" id="history-tab"><span data-icon="folder"></span>ใบนัดในเครื่องนี้ <b id="localCountBadge">0</b></button>
+    </nav>
 
-    <!-- Navigation Tabs -->
-    <ul class="nav nav-pills nav-fill bg-white p-2 rounded-4 shadow-sm mb-4" id="mainTab" role="tablist">
-      <li class="nav-item" role="presentation">
-        <button class="nav-link active rounded-3 fw-semibold" id="screening-tab" data-bs-toggle="pill" data-bs-target="#screening-pane" type="button" role="tab">
-          <i class="bi bi-clipboard2-pulse me-1"></i> แปลผล & ออกใบนัด
-        </button>
-      </li>
-      <li class="nav-item" role="presentation">
-        <button class="nav-link rounded-3 fw-semibold" id="history-tab" data-bs-toggle="pill" data-bs-target="#history-pane" type="button" role="tab">
-          <i class="bi bi-phone me-1"></i> ใบนัดในเครื่องนี้ <span class="badge bg-success rounded-pill ms-1" id="localCountBadge">0</span>
-        </button>
-      </li>
-    </ul>
+    <main>
+      <!-- แท็บ 1: แปลผลและออกใบนัด -->
+      <section id="screening-pane" class="tab-pane" role="tabpanel">
 
-    <div class="tab-content" id="mainTabContent">
-
-      <!-- TAB 1: แปลผลและออกใบนัด -->
-      <div class="tab-pane fade show active" id="screening-pane" role="tabpanel">
-
-        <!-- Card 1: Anti-HCV -->
-        <div class="custom-card">
-          <div class="section-title">
-            <i class="bi bi-droplet-half"></i>
-            <span>1. ผลการทดสอบ Anti-HCV (ไวรัสตับอักเสบซี)</span>
-          </div>
-
-          <div class="test-box d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0">
-            <span class="fw-semibold text-secondary"><i class="bi bi-virus me-1"></i> ผลตรวจ Anti-HCV:</span>
-            <div class="d-flex gap-2">
-              <input type="radio" class="btn-check" name="resultHCV" id="positiveHCV" value="Positive" autocomplete="off">
-              <label class="btn btn-outline-danger" for="positiveHCV"><i class="bi bi-plus-circle me-1"></i> Positive</label>
-
-              <input type="radio" class="btn-check" name="resultHCV" id="negativeHCV" value="Negative" autocomplete="off">
-              <label class="btn btn-outline-success" for="negativeHCV"><i class="bi bi-dash-circle me-1"></i> Negative</label>
+        <article class="frame panel unfold">
+          <h3><span data-icon="drop"></span><span><span class="num">1.</span> ผลการทดสอบ Anti-HCV (ไวรัสตับอักเสบซี)</span></h3>
+          <p class="hint">เลือกผลตรวจ ระบบจะแปลผลและแสดงคำแนะนำทันที</p>
+          <div class="test-row">
+            <div class="t-name"><b>Anti-HCV</b><small>ผลตรวจคัดกรองไวรัสตับอักเสบซี</small></div>
+            <div class="seg">
+              <input type="radio" name="resultHCV" id="positiveHCV" value="Positive"><label class="pos" for="positiveHCV">Positive</label>
+              <input type="radio" name="resultHCV" id="negativeHCV" value="Negative"><label class="neg" for="negativeHCV">Negative</label>
             </div>
           </div>
-
           <div id="recommendationHCV"></div>
-        </div>
+        </article>
 
-        <!-- Card 2: Hepatitis B -->
-        <div class="custom-card">
-          <div class="section-title">
-            <i class="bi bi-shield-check"></i>
-            <span>2. ผลการทดสอบ Hepatitis B (ไวรัสตับอักเสบบี)</span>
-          </div>
-
-          <!-- HBsAg -->
-          <div class="test-box d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-              <span class="fw-bold text-primary d-block">HBsAg</span>
-              <small class="text-muted">แอนติเจนผิวของเชื้อไวรัสตับอักเสบบี</small>
-            </div>
-            <div class="d-flex gap-2">
-              <input type="radio" class="btn-check" name="HBsAg" id="positiveHBsAg" value="Positive" autocomplete="off">
-              <label class="btn btn-outline-danger" for="positiveHBsAg"><i class="bi bi-plus-circle me-1"></i> Positive</label>
-
-              <input type="radio" class="btn-check" name="HBsAg" id="negativeHBsAg" value="Negative" autocomplete="off">
-              <label class="btn btn-outline-success" for="negativeHBsAg"><i class="bi bi-dash-circle me-1"></i> Negative</label>
+        <article class="frame panel unfold">
+          <h3><span data-icon="shieldCheck"></span><span><span class="num">2.</span> ผลการทดสอบ Hepatitis B (ไวรัสตับอักเสบบี)</span></h3>
+          <p class="hint">เลือกผลครบทั้ง 3 รายการ ระบบจะแปลผลให้</p>
+          <div class="test-row">
+            <div class="t-name"><b>HBsAg</b><small>แอนติเจนผิวของเชื้อไวรัสตับอักเสบบี</small></div>
+            <div class="seg">
+              <input type="radio" name="HBsAg" id="positiveHBsAg" value="Positive"><label class="pos" for="positiveHBsAg">Positive</label>
+              <input type="radio" name="HBsAg" id="negativeHBsAg" value="Negative"><label class="neg" for="negativeHBsAg">Negative</label>
             </div>
           </div>
-
-          <!-- Anti-HBs -->
-          <div class="test-box d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-              <span class="fw-bold text-primary d-block">Anti-HBs</span>
-              <small class="text-muted">ภูมิคุ้มกันต่อเชื้อไวรัสตับอักเสบบี</small>
-            </div>
-            <div class="d-flex gap-2">
-              <input type="radio" class="btn-check" name="AntiHBs" id="positiveAntiHBs" value="Positive" autocomplete="off">
-              <label class="btn btn-outline-danger" for="positiveAntiHBs"><i class="bi bi-plus-circle me-1"></i> Positive</label>
-
-              <input type="radio" class="btn-check" name="AntiHBs" id="negativeAntiHBs" value="Negative" autocomplete="off">
-              <label class="btn btn-outline-success" for="negativeAntiHBs"><i class="bi bi-dash-circle me-1"></i> Negative</label>
+          <div class="test-row">
+            <div class="t-name"><b>Anti-HBs</b><small>ภูมิคุ้มกันต่อเชื้อไวรัสตับอักเสบบี</small></div>
+            <div class="seg">
+              <input type="radio" name="AntiHBs" id="positiveAntiHBs" value="Positive"><label class="pos" for="positiveAntiHBs">Positive</label>
+              <input type="radio" name="AntiHBs" id="negativeAntiHBs" value="Negative"><label class="neg" for="negativeAntiHBs">Negative</label>
             </div>
           </div>
-
-          <!-- Anti-HBc -->
-          <div class="test-box d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0">
-            <div>
-              <span class="fw-bold text-primary d-block">Anti-HBc</span>
-              <small class="text-muted">ภูมิคุ้มกันต่อแกนกลางไวรัสตับอักเสบบี</small>
-            </div>
-            <div class="d-flex gap-2">
-              <input type="radio" class="btn-check" name="AntiHBc" id="positiveAntiHBc" value="Positive" autocomplete="off">
-              <label class="btn btn-outline-danger" for="positiveAntiHBc"><i class="bi bi-plus-circle me-1"></i> Positive</label>
-
-              <input type="radio" class="btn-check" name="AntiHBc" id="negativeAntiHBc" value="Negative" autocomplete="off">
-              <label class="btn btn-outline-success" for="negativeAntiHBc"><i class="bi bi-dash-circle me-1"></i> Negative</label>
+          <div class="test-row">
+            <div class="t-name"><b>Anti-HBc</b><small>ภูมิคุ้มกันต่อแกนกลางไวรัสตับอักเสบบี</small></div>
+            <div class="seg">
+              <input type="radio" name="AntiHBc" id="positiveAntiHBc" value="Positive"><label class="pos" for="positiveAntiHBc">Positive</label>
+              <input type="radio" name="AntiHBc" id="negativeAntiHBc" value="Negative"><label class="neg" for="negativeAntiHBc">Negative</label>
             </div>
           </div>
-
           <div id="recommendationHBV"></div>
-        </div>
+        </article>
 
-        <!-- Card 3: ฟอร์มนัดหมายฉีดวัคซีน -->
-        <div id="appointmentSection" style="display: none;">
-          <div class="custom-card">
-            <div class="section-title">
-              <i class="bi bi-calendar2-check"></i>
-              <span>3. ออกใบนัดหมายฉีดวัคซีนป้องกันไวรัสตับอักเสบบี</span>
-            </div>
+        <article id="appointmentSection" class="frame panel glow-run slow" hidden>
+          <h3><span data-icon="calendar"></span><span><span class="num">3.</span> ออกใบนัดหมายฉีดวัคซีนป้องกันไวรัสตับอักเสบบี</span></h3>
+          <p class="hint">กรอกข้อมูลให้ครบ แล้วกดปุ่มสร้างใบนัด PDF</p>
 
-            <form id="appointmentForm">
-              <div class="row g-3">
-                <div class="col-md-4">
-                  <label class="form-label fw-medium"><i class="bi bi-calendar-event me-1 text-success"></i> วันที่ออกใบนัด</label>
-                  <input type="text" class="form-control" id="appointmentDate" readonly>
-                </div>
-                <div class="col-md-8">
-                  <label class="form-label fw-medium"><i class="bi bi-person-vcard me-1 text-success"></i> ชื่อ-นามสกุลผู้ป่วย <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control" id="patientName" placeholder="ระบุคำนำหน้า ชื่อ-นามสกุล" required>
-                </div>
+          <form id="appointmentForm" onsubmit="return false;" novalidate>
+            <div class="grid">
+              <div class="field c4">
+                <label for="appointmentDate"><span data-icon="calendar"></span>วันที่ออกใบนัด</label>
+                <input type="text" class="inp" id="appointmentDate" readonly>
+              </div>
+              <div class="field c8">
+                <label for="patientName"><span data-icon="user"></span>ชื่อ-นามสกุลผู้ป่วย <span class="req">*</span></label>
+                <input type="text" class="inp" id="patientName" placeholder="ระบุคำนำหน้า ชื่อ-นามสกุล" autocomplete="off">
+              </div>
 
-                <div class="col-md-6">
-                  <label class="form-label fw-medium"><i class="bi bi-capsule me-1 text-success"></i> ชื่อวัคซีน</label>
-                  <select class="form-select" id="vaccineName">
-                    <option value="Recombivax HB">Recombivax HB</option>
-                    <option value="Engerix-B">Engerix-B</option>
-                  </select>
-                </div>
-                <div class="col-md-3">
-                  <label class="form-label fw-medium"><i class="bi bi-eyedropper me-1 text-success"></i> ขนาดยา (mcg)</label>
-                  <input type="number" class="form-control" id="vaccineDose" value="40">
-                </div>
-                <div class="col-md-3">
-                  <label class="form-label fw-medium"><i class="bi bi-bandaid me-1 text-success"></i> วิธีบริหารยา</label>
-                  <select class="form-select" id="administration">
-                    <option value="เข้ากล้ามเนื้อ (IM)">เข้ากล้ามเนื้อ (IM)</option>
-                  </select>
-                </div>
+              <div class="field c6">
+                <label for="vaccineName"><span data-icon="capsule"></span>ชื่อวัคซีน</label>
+                <select class="inp" id="vaccineName">
+                  <option value="Recombivax HB">Recombivax HB</option>
+                  <option value="Engerix-B">Engerix-B</option>
+                </select>
+              </div>
+              <div class="field c3">
+                <label for="vaccineDose"><span data-icon="syringe"></span>ขนาดยา (mcg)</label>
+                <input type="number" class="inp" id="vaccineDose" value="40" inputmode="numeric">
+              </div>
+              <div class="field c3">
+                <label for="administration"><span data-icon="syringe"></span>วิธีบริหารยา</label>
+                <select class="inp" id="administration">
+                  <option value="เข้ากล้ามเนื้อ (IM)">เข้ากล้ามเนื้อ (IM)</option>
+                </select>
+              </div>
 
-                <div class="col-md-6">
-                  <label class="form-label fw-medium"><i class="bi bi-calendar-plus me-1 text-primary"></i> วันที่ฉีดเข็มที่ 1 (Day 0) <span class="text-danger">*</span></label>
-                  <input type="date" class="form-control" id="firstDoseDate" required>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label fw-medium"><i class="bi bi-person-badge me-1 text-primary"></i> ชื่อพยาบาลผู้ฉีด/ผู้นัด <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control" id="administeredBy" placeholder="ระบุชื่อพยาบาล" required>
-                </div>
+              <div class="field c6">
+                <label for="firstDoseDate"><span data-icon="calendar"></span>วันที่ฉีดเข็มที่ 1 (Day 0) <span class="req">*</span></label>
+                <input type="date" class="inp" id="firstDoseDate">
+              </div>
+              <div class="field c6">
+                <label for="administeredBy"><span data-icon="badge"></span>ชื่อพยาบาลผู้ฉีด/ผู้นัด <span class="req">*</span></label>
+                <input type="text" class="inp" id="administeredBy" placeholder="ระบุชื่อพยาบาล" autocomplete="off">
+              </div>
 
-                <!-- ตารางนัดอัตโนมัติ -->
-                <div class="col-12">
-                  <div class="p-3 rounded-4" style="background-color: #f0fdfa; border: 1px dashed #00897b;">
-                    <div class="fw-semibold text-success mb-2">
-                      <i class="bi bi-clock-history me-1"></i> ตารางนัดฉีดต่อเนื่องอัตโนมัติ (0, 1, 2, 6 เดือน)
-                    </div>
-                    <div class="row g-2">
-                      <div class="col-md-4">
-                        <label class="form-label small text-muted mb-1">เข็มที่ 2 (ครบ 1 เดือน)</label>
-                        <input type="date" class="form-control form-control-sm" id="nextDose1Month">
-                      </div>
-                      <div class="col-md-4">
-                        <label class="form-label small text-muted mb-1">เข็มที่ 3 (ครบ 2 เดือน)</label>
-                        <input type="date" class="form-control form-control-sm" id="nextDose2Months">
-                      </div>
-                      <div class="col-md-4">
-                        <label class="form-label small text-muted mb-1">เข็มที่ 4 (ครบ 6 เดือน)</label>
-                        <input type="date" class="form-control form-control-sm" id="nextDose6Months">
-                      </div>
-                    </div>
+              <div class="c12 auto-box">
+                <div class="ttl"><span data-icon="clock"></span>ตารางนัดฉีดต่อเนื่องอัตโนมัติ (0, 1, 2, 6 เดือน)</div>
+                <div class="grid">
+                  <div class="field c4">
+                    <label for="nextDose1Month">เข็มที่ 2 (ครบ 1 เดือน)</label>
+                    <input type="date" class="inp" id="nextDose1Month">
+                  </div>
+                  <div class="field c4">
+                    <label for="nextDose2Months">เข็มที่ 3 (ครบ 2 เดือน)</label>
+                    <input type="date" class="inp" id="nextDose2Months">
+                  </div>
+                  <div class="field c4">
+                    <label for="nextDose6Months">เข็มที่ 4 (ครบ 6 เดือน)</label>
+                    <input type="date" class="inp" id="nextDose6Months">
                   </div>
                 </div>
               </div>
-
-              <!-- ปุ่มจัดการ PDF และบันทึกในเครื่อง -->
-              <div class="row g-2 mt-4">
-                <div class="col-6 col-md-3">
-                  <button type="button" class="btn btn-mint w-100 py-2" id="btnSaveLocal">
-                    <i class="bi bi-phone-fill d-block fs-5"></i> บันทึกในเครื่อง
-                  </button>
-                </div>
-                <div class="col-6 col-md-3">
-                  <button type="button" class="btn btn-outline-primary w-100 rounded-4 py-2 fw-semibold" id="btnPreviewPdf">
-                    <i class="bi bi-eye-fill d-block fs-5"></i> ดูใบนัด A4
-                  </button>
-                </div>
-                <div class="col-6 col-md-3">
-                  <button type="button" class="btn btn-navy w-100 py-2" id="btnDownloadPdf">
-                    <i class="bi bi-file-earmark-arrow-down-fill d-block fs-5"></i> โหลดไฟล์ PDF
-                  </button>
-                </div>
-                <div class="col-6 col-md-3">
-                  <button type="button" class="btn btn-share w-100 py-2" id="btnSharePdf">
-                    <i class="bi bi-share-fill d-block fs-5"></i> แชร์ส่งต่อ
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- TAB 2: ประวัติใบนัดที่บันทึกในสมาร์ทโฟน -->
-      <div class="tab-pane fade" id="history-pane" role="tabpanel">
-        <div class="custom-card">
-          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-            <div class="section-title mb-0 border-0 pb-0">
-              <i class="bi bi-phone-vibrate"></i>
-              <span>ประวัติใบนัดที่เก็บในเครื่องนี้</span>
             </div>
-            <button class="btn btn-sm btn-outline-danger rounded-pill" id="btnClearLocalHistory">
-              <i class="bi bi-trash3 me-1"></i> ล้างทั้งหมด
-            </button>
+
+            <div style="margin-top:22px">
+              <button type="button" class="btn btn-gold btn-xl" id="btnCreatePdf"><span data-icon="pdf"></span>สร้างใบนัด PDF</button>
+              <p class="action-hint">ระบบบันทึกใบนัดไว้ในเครื่องนี้ให้อัตโนมัติ แล้วเปิดตัวอย่างให้แชร์หรือดาวน์โหลดได้ทันที</p>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <!-- แท็บ 2: ใบนัดที่บันทึกในเครื่อง -->
+      <section id="history-pane" class="tab-pane" role="tabpanel" hidden>
+        <article class="frame panel unfold">
+          <div class="hist-head">
+            <h3><span data-icon="folder"></span>ใบนัดที่เก็บในเครื่องนี้</h3>
+            <button class="btn btn-ghost btn-sm" type="button" id="btnClearLocalHistory"><span data-icon="trash"></span>ล้างทั้งหมด</button>
           </div>
           <div id="localHistoryList"></div>
-        </div>
-      </div>
+        </article>
+      </section>
+    </main>
 
-    </div>
+    <footer class="foot"><span class="deco">Hemodialysis Unit</span>หน่วยไตเทียม กลุ่มการพยาบาล สถาบันบำราศนราดูร</footer>
   </div>
 
-  <!-- Modal แสดงตัวอย่างใบนัดขนาด A4 แนวตั้ง -->
-  <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content rounded-4 border-0 shadow">
-        <div class="modal-header bg-dark text-white rounded-top-4">
-          <h5 class="modal-title"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>ตัวอย่างใบนัด (A4 แนวตั้ง • TH Sarabun 16)</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body bg-secondary-subtle p-3 overflow-auto" id="previewModalBody">
-          <!-- เนื้อหาใบนัดจะถูกแทรกตรงนี้ -->
-        </div>
-        <div class="modal-footer bg-light rounded-bottom-4 d-flex justify-content-between flex-wrap gap-2">
-          <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">ปิด</button>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn btn-navy rounded-pill" id="modalDownloadBtn">
-              <i class="bi bi-download me-1"></i> โหลดไฟล์ PDF
-            </button>
-            <button type="button" class="btn btn-share rounded-pill" id="modalShareBtn">
-              <i class="bi bi-share-fill me-1"></i> แชร์ส่งต่อ PDF
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <div id="modalRoot"></div>
+  <div id="toasts" aria-live="polite"></div>
 
-  <!-- พื้นที่ซ่อนสำหรับเรนเดอร์ HTML เป็น PDF (กำหนดความกว้างคงที่ 680px เพื่อให้ขนาดตัวอักษร Sarabun 16pt พอดีหน้า A4 แนวตั้ง) -->
-  <div style="position: fixed; left: -9999px; top: 0; width: 720px;">
-    <div id="hiddenPdfRenderTarget"></div>
-  </div>
+  <!-- =====================================================================
+       ส่วนสร้างเอกสาร PDF (ไม่ต้องพึ่งไลบรารีภายนอก)
+       วาดใบนัดลงบน canvas ด้วยฟอนต์ Sarabun แล้วประกอบเป็นไฟล์ PDF ขนาด A4 แนวตั้ง 1 หน้า
+       ===================================================================== -->
+  <script id="pdf-engine">
+    (function (global) {
+      'use strict';
 
-  <!-- Scripts -->
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+      const CFG = {
+        pageW: 595.28,          // A4 กว้าง (pt)
+        pageH: 841.89,          // A4 สูง (pt)
+        scale: 3,               // ความคมชัด ≈ 216 dpi
+        // ขนาดอักษรในโค้ดนี้กำหนดเป็น "ขนาดเทียบเท่า TH Sarabun New"
+        // ฟอนต์ Sarabun ของ Google Fonts ตัวใหญ่กว่า TH Sarabun New: TH Sarabun New 16 ≈ Sarabun 12
+        thToPt: 0.75,
+        lineRatio: 1.45,
+        font: "'Sarabun', 'TH Sarabun New', 'TH SarabunPSK', Tahoma, sans-serif",
+        deco: "'Cinzel', 'Taviraj', serif",
+        jpegQuality: 0.93
+      };
 
+      // โทนสีเดียวกับระบบ Action Plan (น้ำเงินเข้ม-ทอง)
+      const C = {
+        gold: '#d4a73c', goldL: '#f1d68a', goldXL: '#fff2c6', goldD: '#9a7023', goldDD: '#6e4f17',
+        line: 'rgba(212,167,60,.45)', line2: 'rgba(212,167,60,.22)',
+        ink: '#eef2fb', ink2: '#d3daee', muted: '#9ea7c8',
+        panel: 'rgba(24,50,116,.50)', panel2: 'rgba(255,255,255,.045)',
+        ok: '#43d39e', bad: '#ff7b7b', warn: '#f5c04a',
+        cream: '#fbf6ea', cream2: '#f3e8cc', creamLine: '#d6bf86', paperInk: '#14204a', paperInk2: '#6b7394', paperDots: '#a8987a'
+      };
+
+      const ORN = {"orn-corner":[{"k":"s","d":"M14.0 10.0 C14.7 10.0 16.7 10.0 18.1 10.0 C19.5 10.0 20.8 10.0 22.2 10.0 C23.6 10.0 24.9 10.0 26.3 10.0 C27.7 10.0 29.0 10.0 30.4 10.0 C31.8 10.0 33.1 10.0 34.5 10.0 C35.9 10.0 37.2 10.0 38.6 10.0 C40.0 10.0 41.3 10.0 42.7 10.0 C44.1 10.0 45.4 10.0 46.8 10.0 C48.2 10.0 49.5 10.0 50.9 10.0 C52.3 10.0 53.6 10.0 55.0 10.0 C56.4 10.0 57.7 10.0 59.1 10.0 C60.5 10.0 61.8 10.0 63.2 10.0 C64.6 10.0 65.9 10.0 67.3 10.0 C68.7 10.0 70.0 10.0 71.4 10.0 C72.8 10.0 74.1 10.0 75.5 10.0 C76.9 10.0 78.2 10.0 79.6 10.0 C81.0 10.0 82.3 10.0 83.7 10.0 C85.1 10.0 86.4 10.0 87.8 10.0 C89.2 10.0 90.5 10.0 91.9 10.0 C93.3 10.0 94.9 9.9 96.0 10.0 C97.1 10.1 97.6 10.4 98.4 10.7 C99.2 11.0 99.9 11.4 100.5 11.8 C101.2 12.2 101.8 12.7 102.4 13.2 C102.9 13.8 103.4 14.3 103.8 14.9 C104.2 15.5 104.6 16.2 104.9 16.8 C105.2 17.5 105.4 18.1 105.6 18.8 C105.7 19.5 105.8 20.1 105.8 20.8 C105.8 21.4 105.8 22.1 105.7 22.7 C105.6 23.3 105.4 24.0 105.2 24.5 C105.0 25.1 104.8 25.6 104.4 26.2 C104.1 26.7 103.8 27.1 103.4 27.5 C103.0 28.0 102.6 28.3 102.2 28.7 C101.7 29.0 101.3 29.3 100.8 29.5 C100.3 29.7 99.8 29.9 99.3 30.0 C98.8 30.2 98.3 30.2 97.9 30.3 C97.4 30.3 96.9 30.3 96.4 30.2 C95.9 30.2 95.5 30.1 95.1 29.9 C94.6 29.8 94.2 29.6 93.8 29.4 C93.4 29.2 93.1 28.9 92.8 28.6 C92.4 28.4 92.2 28.0 91.9 27.7 C91.7 27.4 91.4 27.1 91.3 26.7 C91.1 26.4 90.9 26.0 90.8 25.6 C90.7 25.3 90.6 24.9 90.6 24.5 C90.6 24.2 90.6 23.8 90.6 23.5 C90.7 23.1 90.7 22.8 90.8 22.4 C90.9 22.1 91.0 21.8 91.2 21.5 C91.4 21.2 91.5 21.0 91.7 20.7 C91.9 20.5 92.2 20.2 92.4 20.0 C92.6 19.8 92.9 19.7 93.1 19.5 C93.4 19.4 93.7 19.3 93.9 19.2 C94.2 19.1 94.5 19.0 94.7 19.0 C95.0 19.0 95.3 19.0 95.5 19.0 C95.8 19.0 96.1 19.1 96.3 19.1 C96.5 19.2 96.8 19.3 97.0 19.4 C97.2 19.5 97.4 19.6 97.6 19.8 C97.8 19.9 98.0 20.1 98.1 20.2 C98.3 20.4 98.4 20.6 98.5 20.8 C98.6 21.0 98.7 21.2 98.8 21.4 C98.9 21.6 98.9 21.8 98.9 22.0 C99.0 22.2 99.0 22.4 99.0 22.6 C99.0 22.8 98.9 23.0 98.9 23.1 C98.9 23.3 98.8 23.5 98.7 23.7 C98.6 23.8 98.5 24.0 98.4 24.1 C98.3 24.3 98.2 24.5 98.1 24.5"},{"k":"s","d":"M10.0 14.0 C10.0 14.7 10.0 16.7 10.0 18.1 C10.0 19.5 10.0 20.8 10.0 22.2 C10.0 23.6 10.0 24.9 10.0 26.3 C10.0 27.7 10.0 29.0 10.0 30.4 C10.0 31.8 10.0 33.1 10.0 34.5 C10.0 35.9 10.0 37.2 10.0 38.6 C10.0 40.0 10.0 41.3 10.0 42.7 C10.0 44.1 10.0 45.4 10.0 46.8 C10.0 48.2 10.0 49.5 10.0 50.9 C10.0 52.3 10.0 53.6 10.0 55.0 C10.0 56.4 10.0 57.7 10.0 59.1 C10.0 60.5 10.0 61.8 10.0 63.2 C10.0 64.6 10.0 65.9 10.0 67.3 C10.0 68.7 10.0 70.0 10.0 71.4 C10.0 72.8 10.0 74.1 10.0 75.5 C10.0 76.9 10.0 78.2 10.0 79.6 C10.0 81.0 10.0 82.3 10.0 83.7 C10.0 85.1 10.0 86.4 10.0 87.8 C10.0 89.2 10.0 90.5 10.0 91.9 C10.0 93.3 9.9 94.9 10.0 96.0 C10.1 97.1 10.4 97.6 10.7 98.4 C11.0 99.2 11.4 99.9 11.8 100.5 C12.2 101.2 12.7 101.8 13.2 102.4 C13.8 102.9 14.3 103.4 14.9 103.8 C15.5 104.2 16.2 104.6 16.8 104.9 C17.5 105.2 18.1 105.4 18.8 105.6 C19.5 105.7 20.1 105.8 20.8 105.8 C21.4 105.8 22.1 105.8 22.7 105.7 C23.3 105.6 24.0 105.4 24.5 105.2 C25.1 105.0 25.6 104.8 26.2 104.4 C26.7 104.1 27.1 103.8 27.5 103.4 C28.0 103.0 28.3 102.6 28.7 102.2 C29.0 101.7 29.3 101.3 29.5 100.8 C29.7 100.3 29.9 99.8 30.0 99.3 C30.2 98.8 30.2 98.3 30.3 97.9 C30.3 97.4 30.3 96.9 30.2 96.4 C30.2 95.9 30.1 95.5 29.9 95.1 C29.8 94.6 29.6 94.2 29.4 93.8 C29.2 93.4 28.9 93.1 28.6 92.8 C28.4 92.4 28.0 92.2 27.7 91.9 C27.4 91.7 27.1 91.4 26.7 91.3 C26.4 91.1 26.0 90.9 25.6 90.8 C25.3 90.7 24.9 90.6 24.5 90.6 C24.2 90.6 23.8 90.6 23.5 90.6 C23.1 90.7 22.8 90.7 22.4 90.8 C22.1 90.9 21.8 91.0 21.5 91.2 C21.2 91.4 21.0 91.5 20.7 91.7 C20.5 91.9 20.2 92.2 20.0 92.4 C19.8 92.6 19.7 92.9 19.5 93.1 C19.4 93.4 19.3 93.7 19.2 93.9 C19.1 94.2 19.0 94.5 19.0 94.7 C19.0 95.0 19.0 95.3 19.0 95.5 C19.0 95.8 19.1 96.1 19.1 96.3 C19.2 96.5 19.3 96.8 19.4 97.0 C19.5 97.2 19.6 97.4 19.8 97.6 C19.9 97.8 20.1 98.0 20.2 98.1 C20.4 98.3 20.6 98.4 20.8 98.5 C21.0 98.6 21.2 98.7 21.4 98.8 C21.6 98.9 21.8 98.9 22.0 98.9 C22.2 99.0 22.4 99.0 22.6 99.0 C22.8 99.0 23.0 98.9 23.1 98.9 C23.3 98.9 23.5 98.8 23.7 98.7 C23.8 98.6 24.0 98.5 24.1 98.4 C24.3 98.3 24.5 98.2 24.5 98.1"},{"k":"s","d":"M36.0 10.0 C36.4 10.0 37.7 10.1 38.4 10.3 C39.2 10.5 39.9 10.8 40.6 11.1 C41.3 11.5 41.9 11.9 42.5 12.4 C43.2 12.9 43.7 13.4 44.3 14.0 C44.9 14.6 45.4 15.3 45.9 15.9 C46.5 16.6 47.0 17.3 47.5 18.0 C48.0 18.8 48.5 19.5 49.0 20.2 C49.5 21.0 50.0 21.8 50.5 22.5 C51.0 23.2 51.5 24.0 52.1 24.7 C52.6 25.4 53.1 26.1 53.7 26.8 C54.3 27.4 54.8 28.0 55.5 28.6 C56.1 29.2 56.7 29.7 57.4 30.2 C58.1 30.6 58.8 31.0 59.6 31.3 C60.3 31.6 61.4 31.9 62.0 32.0 C62.6 32.1 62.9 31.8 63.4 31.6 C63.8 31.5 64.2 31.3 64.6 31.0 C65.0 30.8 65.4 30.5 65.7 30.2 C66.0 30.0 66.3 29.6 66.6 29.3 C66.9 29.0 67.1 28.6 67.3 28.3 C67.5 27.9 67.6 27.5 67.8 27.2 C67.9 26.8 68.0 26.4 68.0 26.0 C68.1 25.6 68.1 25.2 68.1 24.9 C68.1 24.5 68.0 24.1 68.0 23.8 C67.9 23.4 67.8 23.1 67.6 22.8 C67.5 22.5 67.3 22.1 67.2 21.9 C67.0 21.6 66.8 21.3 66.5 21.1 C66.3 20.8 66.1 20.6 65.8 20.4 C65.6 20.2 65.3 20.1 65.0 19.9 C64.8 19.8 64.5 19.7 64.2 19.6 C63.9 19.5 63.6 19.5 63.3 19.4 C63.1 19.4 62.8 19.4 62.5 19.4 C62.2 19.5 61.9 19.5 61.7 19.6 C61.4 19.6 61.2 19.7 60.9 19.8 C60.7 19.9 60.5 20.1 60.3 20.2 C60.1 20.4 59.9 20.5 59.7 20.7 C59.5 20.9 59.4 21.1 59.2 21.2 C59.1 21.4 59.0 21.6 58.9 21.8 C58.8 22.1 58.7 22.3 58.7 22.5 C58.6 22.7 58.6 22.9 58.6 23.1 C58.6 23.3 58.6 23.6 58.6 23.8 C58.6 24.0 58.7 24.2 58.7 24.4 C58.8 24.5 58.8 24.7 58.9 24.9 C59.0 25.1 59.1 25.2 59.2 25.4 C59.3 25.5 59.5 25.7 59.6 25.8 C59.7 25.9 59.9 26.0 60.0 26.1 C60.2 26.2 60.3 26.3 60.5 26.4 C60.6 26.4 60.8 26.5 61.0 26.5 C61.1 26.5 61.3 26.6 61.4 26.6 C61.6 26.6 61.8 26.6 61.9 26.5 C62.1 26.5 62.2 26.5 62.4 26.4 C62.5 26.4 62.6 26.3 62.8 26.3 C62.9 26.2 63.0 26.1 63.1 26.0 C63.2 25.9 63.3 25.8 63.4 25.7 C63.5 25.6 63.6 25.5 63.6 25.4 C63.7 25.3 63.8 25.2 63.8 25.1 C63.8 25.0 63.9 24.8 63.9 24.7 C63.9 24.6 63.9 24.5 63.9 24.3 C63.9 24.2 63.9 24.1 63.9 24.0"},{"k":"s","d":"M10.0 36.0 C10.0 36.4 10.1 37.7 10.3 38.4 C10.5 39.2 10.8 39.9 11.1 40.6 C11.5 41.3 11.9 41.9 12.4 42.5 C12.9 43.2 13.4 43.7 14.0 44.3 C14.6 44.9 15.3 45.4 15.9 45.9 C16.6 46.5 17.3 47.0 18.0 47.5 C18.8 48.0 19.5 48.5 20.2 49.0 C21.0 49.5 21.8 50.0 22.5 50.5 C23.2 51.0 24.0 51.5 24.7 52.1 C25.4 52.6 26.1 53.1 26.8 53.7 C27.4 54.3 28.0 54.8 28.6 55.5 C29.2 56.1 29.7 56.7 30.2 57.4 C30.6 58.1 31.0 58.8 31.3 59.6 C31.6 60.3 31.9 61.4 32.0 62.0 C32.1 62.6 31.8 62.9 31.6 63.4 C31.5 63.8 31.3 64.2 31.0 64.6 C30.8 65.0 30.5 65.4 30.2 65.7 C30.0 66.0 29.6 66.3 29.3 66.6 C29.0 66.9 28.6 67.1 28.3 67.3 C27.9 67.5 27.5 67.6 27.2 67.8 C26.8 67.9 26.4 68.0 26.0 68.0 C25.6 68.1 25.2 68.1 24.9 68.1 C24.5 68.1 24.1 68.0 23.8 68.0 C23.4 67.9 23.1 67.8 22.8 67.6 C22.5 67.5 22.1 67.3 21.9 67.2 C21.6 67.0 21.3 66.8 21.1 66.5 C20.8 66.3 20.6 66.1 20.4 65.8 C20.2 65.6 20.1 65.3 19.9 65.0 C19.8 64.8 19.7 64.5 19.6 64.2 C19.5 63.9 19.5 63.6 19.4 63.3 C19.4 63.1 19.4 62.8 19.4 62.5 C19.5 62.2 19.5 61.9 19.6 61.7 C19.6 61.4 19.7 61.2 19.8 60.9 C19.9 60.7 20.1 60.5 20.2 60.3 C20.4 60.1 20.5 59.9 20.7 59.7 C20.9 59.5 21.1 59.4 21.2 59.2 C21.4 59.1 21.6 59.0 21.8 58.9 C22.1 58.8 22.3 58.7 22.5 58.7 C22.7 58.6 22.9 58.6 23.1 58.6 C23.3 58.6 23.6 58.6 23.8 58.6 C24.0 58.6 24.2 58.7 24.4 58.7 C24.5 58.8 24.7 58.8 24.9 58.9 C25.1 59.0 25.2 59.1 25.4 59.2 C25.5 59.3 25.7 59.5 25.8 59.6 C25.9 59.7 26.0 59.9 26.1 60.0 C26.2 60.2 26.3 60.3 26.4 60.5 C26.4 60.6 26.5 60.8 26.5 61.0 C26.5 61.1 26.6 61.3 26.6 61.4 C26.6 61.6 26.6 61.8 26.5 61.9 C26.5 62.1 26.5 62.2 26.4 62.4 C26.4 62.5 26.3 62.6 26.3 62.8 C26.2 62.9 26.1 63.0 26.0 63.1 C25.9 63.2 25.8 63.3 25.7 63.4 C25.6 63.5 25.5 63.6 25.4 63.6 C25.3 63.7 25.2 63.8 25.1 63.8 C25.0 63.8 24.8 63.9 24.7 63.9 C24.6 63.9 24.5 63.9 24.3 63.9 C24.2 63.9 24.1 63.9 24.0 63.9"},{"k":"s","d":"M72.0 10.0 C72.2 10.0 73.0 10.1 73.5 10.3 C74.0 10.4 74.5 10.7 74.9 11.0 C75.4 11.3 75.9 11.7 76.3 12.1 C76.7 12.5 77.1 13.0 77.5 13.5 C77.9 14.0 78.2 14.5 78.5 15.1 C78.8 15.6 79.1 16.2 79.3 16.8 C79.5 17.3 79.7 17.9 79.8 18.4 C79.9 19.0 80.0 19.6 80.0 20.0 C80.0 20.4 79.9 20.4 79.9 20.6 C79.8 20.7 79.7 20.9 79.6 21.1 C79.6 21.2 79.5 21.4 79.4 21.5 C79.2 21.7 79.1 21.8 79.0 21.9 C78.9 22.1 78.8 22.2 78.6 22.3 C78.5 22.4 78.4 22.5 78.2 22.6 C78.1 22.6 77.9 22.7 77.8 22.8 C77.6 22.8 77.5 22.9 77.3 22.9 C77.2 23.0 77.0 23.0 76.9 23.0 C76.7 23.0 76.6 23.0 76.4 23.0 C76.3 23.0 76.1 23.0 76.0 23.0 C75.9 22.9 75.7 22.9 75.6 22.9 C75.5 22.8 75.3 22.8 75.2 22.7 C75.1 22.6 75.0 22.6 74.9 22.5 C74.8 22.4 74.7 22.3 74.6 22.2 C74.5 22.1 74.4 22.0 74.3 22.0 C74.2 21.9 74.2 21.8 74.1 21.6 C74.0 21.5 74.0 21.4 73.9 21.3 C73.9 21.2 73.9 21.1 73.8 21.0 C73.8 20.9 73.8 20.8 73.8 20.7 C73.8 20.5 73.8 20.4 73.8 20.3 C73.8 20.2 73.8 20.1 73.8 20.0 C73.8 19.9 73.9 19.8 73.9 19.7 C73.9 19.6 74.0 19.5 74.0 19.4 C74.1 19.3 74.1 19.2 74.2 19.2 C74.2 19.1 74.3 19.0 74.3 18.9 C74.4 18.9 74.5 18.8 74.6 18.7 C74.6 18.7 74.7 18.6 74.8 18.6 C74.9 18.5 74.9 18.5 75.0 18.5 C75.1 18.4 75.2 18.4 75.3 18.4 C75.4 18.4 75.4 18.4 75.5 18.4 C75.6 18.3 75.7 18.3 75.8 18.4 C75.8 18.4 75.9 18.4 76.0 18.4 C76.1 18.4 76.2 18.4 76.2 18.4 C76.3 18.5 76.4 18.5 76.4 18.5 C76.5 18.6 76.6 18.6 76.6 18.6 C76.7 18.7 76.7 18.7 76.8 18.8 C76.8 18.8 76.9 18.9 76.9 18.9 C77.0 19.0 77.0 19.0 77.0 19.1 C77.1 19.2 77.1 19.2 77.1 19.3 C77.2 19.3 77.2 19.4 77.2 19.5 C77.2 19.5 77.2 19.6 77.2 19.6 C77.2 19.7 77.2 19.8 77.2 19.8 C77.2 19.9 77.2 20.0 77.2 20.0"},{"k":"s","d":"M10.0 72.0 C10.0 72.2 10.1 73.0 10.3 73.5 C10.4 74.0 10.7 74.5 11.0 74.9 C11.3 75.4 11.7 75.9 12.1 76.3 C12.5 76.7 13.0 77.1 13.5 77.5 C14.0 77.9 14.5 78.2 15.1 78.5 C15.6 78.8 16.2 79.1 16.8 79.3 C17.3 79.5 17.9 79.7 18.4 79.8 C19.0 79.9 19.6 80.0 20.0 80.0 C20.4 80.0 20.4 79.9 20.6 79.9 C20.7 79.8 20.9 79.7 21.1 79.6 C21.2 79.6 21.4 79.5 21.5 79.4 C21.7 79.2 21.8 79.1 21.9 79.0 C22.1 78.9 22.2 78.8 22.3 78.6 C22.4 78.5 22.5 78.4 22.6 78.2 C22.6 78.1 22.7 77.9 22.8 77.8 C22.8 77.6 22.9 77.5 22.9 77.3 C23.0 77.2 23.0 77.0 23.0 76.9 C23.0 76.7 23.0 76.6 23.0 76.4 C23.0 76.3 23.0 76.1 23.0 76.0 C22.9 75.9 22.9 75.7 22.9 75.6 C22.8 75.5 22.8 75.3 22.7 75.2 C22.6 75.1 22.6 75.0 22.5 74.9 C22.4 74.8 22.3 74.7 22.2 74.6 C22.1 74.5 22.0 74.4 22.0 74.3 C21.9 74.2 21.8 74.2 21.6 74.1 C21.5 74.0 21.4 74.0 21.3 73.9 C21.2 73.9 21.1 73.9 21.0 73.8 C20.9 73.8 20.8 73.8 20.7 73.8 C20.5 73.8 20.4 73.8 20.3 73.8 C20.2 73.8 20.1 73.8 20.0 73.8 C19.9 73.8 19.8 73.9 19.7 73.9 C19.6 73.9 19.5 74.0 19.4 74.0 C19.3 74.1 19.2 74.1 19.2 74.2 C19.1 74.2 19.0 74.3 18.9 74.3 C18.9 74.4 18.8 74.5 18.7 74.6 C18.7 74.6 18.6 74.7 18.6 74.8 C18.5 74.9 18.5 74.9 18.5 75.0 C18.4 75.1 18.4 75.2 18.4 75.3 C18.4 75.4 18.4 75.4 18.4 75.5 C18.3 75.6 18.3 75.7 18.4 75.8 C18.4 75.8 18.4 75.9 18.4 76.0 C18.4 76.1 18.4 76.2 18.4 76.2 C18.5 76.3 18.5 76.4 18.5 76.4 C18.6 76.5 18.6 76.6 18.6 76.6 C18.7 76.7 18.7 76.7 18.8 76.8 C18.8 76.8 18.9 76.9 18.9 76.9 C19.0 77.0 19.0 77.0 19.1 77.0 C19.2 77.1 19.2 77.1 19.3 77.1 C19.3 77.2 19.4 77.2 19.5 77.2 C19.5 77.2 19.6 77.2 19.6 77.2 C19.7 77.2 19.8 77.2 19.8 77.2 C19.9 77.2 20.0 77.2 20.0 77.2"},{"k":"s","d":"M10.0 10.0 C10.6 10.6 12.3 12.3 13.5 13.5 C14.7 14.7 15.8 15.8 17.0 17.0 C18.2 18.2 19.3 19.3 20.5 20.5 C21.7 21.7 23.4 23.4 24.0 24.0"},{"k":"f","d":"M95.50 24.50a2.6 2.6 0 1 0 5.20 0a2.6 2.6 0 1 0 -5.20 0Z"},{"k":"f","d":"M21.90 98.10a2.6 2.6 0 1 0 5.20 0a2.6 2.6 0 1 0 -5.20 0Z"},{"k":"f","d":"M61.90 24.00a2.0 2.0 0 1 0 4.00 0a2.0 2.0 0 1 0 -4.00 0Z"},{"k":"f","d":"M22.00 63.90a2.0 2.0 0 1 0 4.00 0a2.0 2.0 0 1 0 -4.00 0Z"},{"k":"f","d":"M75.70 20.00a1.5 1.5 0 1 0 3.00 0a1.5 1.5 0 1 0 -3.00 0Z"},{"k":"f","d":"M18.50 77.20a1.5 1.5 0 1 0 3.00 0a1.5 1.5 0 1 0 -3.00 0Z"},{"k":"f","d":"M80.0 9.0 C81.8 3.2 87.6 1.5 91.1 2.2 C90.1 5.6 86.0 10.0 80.0 9.0Z"},{"k":"f","d":"M54.0 11.0 C58.9 9.2 62.9 12.4 64.1 15.3 C61.3 16.4 56.1 15.8 54.0 11.0Z"},{"k":"f","d":"M80.0 9.0 C81.8 3.2 87.6 1.5 91.1 2.2 C90.1 5.6 86.0 10.0 80.0 9.0Z","m":[0.0,1.0,1.0,0.0,0.0,0.0]},{"k":"f","d":"M54.0 11.0 C58.9 9.2 62.9 12.4 64.1 15.3 C61.3 16.4 56.1 15.8 54.0 11.0Z","m":[0.0,1.0,1.0,0.0,0.0,0.0]},{"k":"f","d":"M24.0 24.0 C31.4 24.0 34.7 30.3 34.6 34.6 C30.3 34.7 24.0 31.4 24.0 24.0Z M22.0 22.0 C25.1 18.4 29.7 19.2 31.9 20.9 C30.2 23.0 25.8 24.8 22.0 22.0Z M22.0 22.0 C24.8 25.8 23.0 30.2 20.9 31.9 C19.2 29.7 18.4 25.1 22.0 22.0Z"},{"k":"f","d":"M10.00 2.93L17.07 10.00L10.00 17.07L2.93 10.00Z"},{"k":"h","d":"M8.00 10.00a2.0 2.0 0 1 0 4.00 0a2.0 2.0 0 1 0 -4.00 0Z"}],"orn-divider":[{"k":"s","d":"M130.0 22.0 C130.7 22.0 132.7 22.1 134.0 22.3 C135.2 22.5 136.4 22.7 137.5 23.0 C138.7 23.4 139.7 23.7 140.8 24.2 C141.8 24.6 142.8 25.0 143.7 25.5 C144.7 26.0 145.6 26.5 146.5 27.0 C147.4 27.5 148.3 28.0 149.2 28.5 C150.0 29.0 150.9 29.4 151.8 29.8 C152.6 30.3 153.5 30.6 154.4 31.0 C155.3 31.3 156.2 31.5 157.1 31.7 C158.0 31.9 159.3 32.0 160.0 32.0 C160.7 32.0 160.8 31.8 161.2 31.7 C161.5 31.5 161.9 31.4 162.2 31.2 C162.5 31.0 162.8 30.7 163.1 30.5 C163.4 30.3 163.6 30.0 163.9 29.7 C164.1 29.5 164.3 29.2 164.5 28.9 C164.6 28.6 164.8 28.3 164.9 28.0 C165.0 27.6 165.1 27.3 165.2 27.0 C165.2 26.7 165.2 26.4 165.2 26.1 C165.2 25.8 165.2 25.4 165.2 25.1 C165.1 24.9 165.0 24.6 165.0 24.3 C164.9 24.0 164.7 23.7 164.6 23.5 C164.5 23.3 164.3 23.0 164.1 22.8 C164.0 22.6 163.8 22.4 163.6 22.2 C163.4 22.1 163.2 21.9 163.0 21.8 C162.7 21.6 162.5 21.5 162.3 21.4 C162.1 21.3 161.8 21.3 161.6 21.2 C161.4 21.2 161.1 21.2 160.9 21.1 C160.7 21.1 160.4 21.1 160.2 21.2 C160.0 21.2 159.8 21.3 159.6 21.3 C159.4 21.4 159.2 21.5 159.0 21.6 C158.8 21.7 158.6 21.8 158.5 21.9 C158.3 22.0 158.2 22.2 158.0 22.3 C157.9 22.4 157.8 22.6 157.7 22.7 C157.6 22.9 157.5 23.1 157.4 23.2 C157.3 23.4 157.3 23.6 157.2 23.7 C157.2 23.9 157.2 24.1 157.2 24.3 C157.2 24.4 157.2 24.6 157.2 24.8 C157.2 24.9 157.2 25.1 157.3 25.2 C157.3 25.4 157.4 25.5 157.4 25.7 C157.5 25.8 157.6 25.9 157.7 26.1 C157.8 26.2 157.9 26.3 158.0 26.4 C158.1 26.5 158.2 26.6 158.3 26.7 C158.4 26.7 158.5 26.8 158.6 26.9 C158.8 26.9 158.9 27.0 159.0 27.0 C159.1 27.0 159.3 27.1 159.4 27.1 C159.5 27.1 159.6 27.1 159.8 27.1 C159.9 27.1 160.0 27.0 160.1 27.0 C160.2 27.0 160.3 27.0 160.4 26.9 C160.5 26.9 160.6 26.8 160.7 26.7 C160.8 26.7 160.9 26.6 161.0 26.5 C161.1 26.5 161.1 26.4 161.2 26.3 C161.3 26.2 161.3 26.1 161.4 26.0 C161.4 26.0 161.4 25.9 161.5 25.8 C161.5 25.7 161.5 25.5 161.5 25.5"},{"k":"s","d":"M110.0 22.0 C109.3 22.0 107.3 22.1 106.0 22.3 C104.8 22.5 103.6 22.7 102.5 23.0 C101.3 23.4 100.3 23.7 99.2 24.2 C98.2 24.6 97.2 25.0 96.3 25.5 C95.3 26.0 94.4 26.5 93.5 27.0 C92.6 27.5 91.7 28.0 90.8 28.5 C90.0 29.0 89.1 29.4 88.2 29.8 C87.4 30.3 86.5 30.6 85.6 31.0 C84.7 31.3 83.8 31.5 82.9 31.7 C82.0 31.9 80.7 32.0 80.0 32.0 C79.3 32.0 79.2 31.8 78.8 31.7 C78.5 31.5 78.1 31.4 77.8 31.2 C77.5 31.0 77.2 30.7 76.9 30.5 C76.6 30.3 76.4 30.0 76.1 29.7 C75.9 29.5 75.7 29.2 75.5 28.9 C75.4 28.6 75.2 28.3 75.1 28.0 C75.0 27.6 74.9 27.3 74.8 27.0 C74.8 26.7 74.8 26.4 74.8 26.1 C74.8 25.8 74.8 25.4 74.8 25.1 C74.9 24.9 75.0 24.6 75.0 24.3 C75.1 24.0 75.3 23.7 75.4 23.5 C75.5 23.3 75.7 23.0 75.9 22.8 C76.0 22.6 76.2 22.4 76.4 22.2 C76.6 22.1 76.8 21.9 77.0 21.8 C77.3 21.6 77.5 21.5 77.7 21.4 C77.9 21.3 78.2 21.3 78.4 21.2 C78.6 21.2 78.9 21.2 79.1 21.1 C79.3 21.1 79.6 21.1 79.8 21.2 C80.0 21.2 80.2 21.3 80.4 21.3 C80.6 21.4 80.8 21.5 81.0 21.6 C81.2 21.7 81.4 21.8 81.5 21.9 C81.7 22.0 81.8 22.2 82.0 22.3 C82.1 22.4 82.2 22.6 82.3 22.7 C82.4 22.9 82.5 23.1 82.6 23.2 C82.7 23.4 82.7 23.6 82.8 23.7 C82.8 23.9 82.8 24.1 82.8 24.3 C82.8 24.4 82.8 24.6 82.8 24.8 C82.8 24.9 82.8 25.1 82.7 25.2 C82.7 25.4 82.6 25.5 82.6 25.7 C82.5 25.8 82.4 25.9 82.3 26.1 C82.2 26.2 82.1 26.3 82.0 26.4 C81.9 26.5 81.8 26.6 81.7 26.7 C81.6 26.7 81.5 26.8 81.4 26.9 C81.2 26.9 81.1 27.0 81.0 27.0 C80.9 27.0 80.7 27.1 80.6 27.1 C80.5 27.1 80.4 27.1 80.2 27.1 C80.1 27.1 80.0 27.0 79.9 27.0 C79.8 27.0 79.7 27.0 79.6 26.9 C79.5 26.9 79.4 26.8 79.3 26.7 C79.2 26.7 79.1 26.6 79.0 26.5 C78.9 26.5 78.9 26.4 78.8 26.3 C78.7 26.2 78.7 26.1 78.6 26.0 C78.6 26.0 78.6 25.9 78.5 25.8 C78.5 25.7 78.5 25.5 78.5 25.5"},{"k":"s","d":"M130.0 22.0 C130.8 21.9 133.2 21.9 134.9 21.7 C136.5 21.5 138.1 21.1 139.8 20.8 C141.5 20.4 143.1 19.9 144.8 19.5 C146.5 19.0 148.2 18.4 149.9 17.9 C151.6 17.4 153.3 16.8 155.0 16.2 C156.7 15.7 158.4 15.2 160.1 14.7 C161.8 14.2 163.5 13.7 165.2 13.3 C166.9 12.9 168.5 12.5 170.2 12.3 C171.9 12.0 173.5 11.8 175.1 11.8 C176.8 11.7 179.0 11.9 180.0 12.0 C181.0 12.1 180.7 12.2 181.0 12.3 C181.4 12.4 181.7 12.6 182.0 12.7 C182.3 12.9 182.5 13.1 182.8 13.3 C183.0 13.5 183.2 13.8 183.4 14.0 C183.6 14.3 183.8 14.5 184.0 14.8 C184.1 15.1 184.2 15.4 184.3 15.6 C184.4 15.9 184.5 16.2 184.5 16.5 C184.6 16.8 184.6 17.1 184.6 17.3 C184.5 17.6 184.5 17.9 184.5 18.2 C184.4 18.4 184.3 18.7 184.2 18.9 C184.1 19.2 184.0 19.4 183.9 19.6 C183.7 19.8 183.6 20.0 183.4 20.2 C183.2 20.4 183.0 20.5 182.9 20.7 C182.7 20.8 182.5 20.9 182.3 21.0 C182.1 21.1 181.8 21.2 181.6 21.3 C181.4 21.3 181.2 21.4 181.0 21.4 C180.8 21.4 180.6 21.4 180.4 21.4 C180.2 21.4 180.0 21.3 179.8 21.3 C179.6 21.3 179.4 21.2 179.2 21.1 C179.0 21.0 178.9 20.9 178.7 20.8 C178.6 20.7 178.4 20.6 178.3 20.5 C178.2 20.3 178.0 20.2 178.0 20.0 C177.9 19.9 177.8 19.8 177.7 19.6 C177.6 19.4 177.6 19.3 177.5 19.1 C177.5 19.0 177.5 18.8 177.5 18.6 C177.4 18.5 177.5 18.3 177.5 18.2 C177.5 18.0 177.5 17.9 177.6 17.7 C177.6 17.6 177.7 17.5 177.7 17.3 C177.8 17.2 177.9 17.1 177.9 17.0 C178.0 16.9 178.1 16.8 178.2 16.7 C178.3 16.6 178.4 16.5 178.5 16.4 C178.6 16.4 178.8 16.3 178.9 16.2 C179.0 16.2 179.1 16.2 179.2 16.1 C179.3 16.1 179.5 16.1 179.6 16.1 C179.7 16.1 179.8 16.1 179.9 16.1 C180.0 16.1 180.2 16.2 180.3 16.2 C180.4 16.2 180.5 16.3 180.6 16.3 C180.7 16.4 180.7 16.4 180.8 16.5 C180.9 16.6 181.0 16.6 181.0 16.7 C181.1 16.8 181.2 16.9 181.2 17.0 C181.3 17.0 181.3 17.1 181.3 17.2 C181.4 17.3 181.4 17.4 181.4 17.5 C181.4 17.6 181.4 17.7 181.4 17.7 C181.4 17.8 181.4 18.0 181.4 18.0"},{"k":"s","d":"M110.0 22.0 C109.2 21.9 106.8 21.9 105.1 21.7 C103.5 21.5 101.9 21.1 100.2 20.8 C98.5 20.4 96.9 19.9 95.2 19.5 C93.5 19.0 91.8 18.4 90.1 17.9 C88.4 17.4 86.7 16.8 85.0 16.2 C83.3 15.7 81.6 15.2 79.9 14.7 C78.2 14.2 76.5 13.7 74.8 13.3 C73.1 12.9 71.5 12.5 69.8 12.3 C68.1 12.0 66.5 11.8 64.9 11.8 C63.2 11.7 61.0 11.9 60.0 12.0 C59.0 12.1 59.3 12.2 59.0 12.3 C58.6 12.4 58.3 12.6 58.0 12.7 C57.7 12.9 57.5 13.1 57.2 13.3 C57.0 13.5 56.8 13.8 56.6 14.0 C56.4 14.3 56.2 14.5 56.0 14.8 C55.9 15.1 55.8 15.4 55.7 15.6 C55.6 15.9 55.5 16.2 55.5 16.5 C55.4 16.8 55.4 17.1 55.4 17.3 C55.5 17.6 55.5 17.9 55.5 18.2 C55.6 18.4 55.7 18.7 55.8 18.9 C55.9 19.2 56.0 19.4 56.1 19.6 C56.3 19.8 56.4 20.0 56.6 20.2 C56.8 20.4 57.0 20.5 57.1 20.7 C57.3 20.8 57.5 20.9 57.7 21.0 C57.9 21.1 58.2 21.2 58.4 21.3 C58.6 21.3 58.8 21.4 59.0 21.4 C59.2 21.4 59.4 21.4 59.6 21.4 C59.8 21.4 60.0 21.3 60.2 21.3 C60.4 21.3 60.6 21.2 60.8 21.1 C61.0 21.0 61.1 20.9 61.3 20.8 C61.4 20.7 61.6 20.6 61.7 20.5 C61.8 20.3 62.0 20.2 62.0 20.0 C62.1 19.9 62.2 19.8 62.3 19.6 C62.4 19.4 62.4 19.3 62.5 19.1 C62.5 19.0 62.5 18.8 62.5 18.6 C62.6 18.5 62.5 18.3 62.5 18.2 C62.5 18.0 62.5 17.9 62.4 17.7 C62.4 17.6 62.3 17.5 62.3 17.3 C62.2 17.2 62.1 17.1 62.1 17.0 C62.0 16.9 61.9 16.8 61.8 16.7 C61.7 16.6 61.6 16.5 61.5 16.4 C61.4 16.4 61.2 16.3 61.1 16.2 C61.0 16.2 60.9 16.2 60.8 16.1 C60.7 16.1 60.5 16.1 60.4 16.1 C60.3 16.1 60.2 16.1 60.1 16.1 C60.0 16.1 59.8 16.2 59.7 16.2 C59.6 16.2 59.5 16.3 59.4 16.3 C59.3 16.4 59.3 16.4 59.2 16.5 C59.1 16.6 59.0 16.6 59.0 16.7 C58.9 16.8 58.8 16.9 58.8 17.0 C58.7 17.0 58.7 17.1 58.7 17.2 C58.6 17.3 58.6 17.4 58.6 17.5 C58.6 17.6 58.6 17.7 58.6 17.7 C58.6 17.8 58.6 18.0 58.6 18.0"},{"k":"s","d":"M172.0 22.0 C173.2 22.0 176.7 22.0 179.0 22.0 C181.3 22.0 183.7 22.0 186.0 22.0 C188.3 22.0 190.7 22.0 193.0 22.0 C195.3 22.0 197.7 22.0 200.0 22.0 C202.3 22.0 204.7 22.0 207.0 22.0 C209.3 22.0 211.7 22.0 214.0 22.0 C216.3 22.0 218.7 22.0 221.0 22.0 C223.3 22.0 226.8 22.0 228.0 22.0"},{"k":"s","d":"M68.0 22.0 C66.8 22.0 63.3 22.0 61.0 22.0 C58.7 22.0 56.3 22.0 54.0 22.0 C51.7 22.0 49.3 22.0 47.0 22.0 C44.7 22.0 42.3 22.0 40.0 22.0 C37.7 22.0 35.3 22.0 33.0 22.0 C30.7 22.0 28.3 22.0 26.0 22.0 C23.7 22.0 21.3 22.0 19.0 22.0 C16.7 22.0 13.2 22.0 12.0 22.0"},{"k":"f","d":"M159.70 25.50a1.8 1.8 0 1 0 3.60 0a1.8 1.8 0 1 0 -3.60 0Z"},{"k":"f","d":"M76.70 25.50a1.8 1.8 0 1 0 3.60 0a1.8 1.8 0 1 0 -3.60 0Z"},{"k":"f","d":"M179.80 18.00a1.6 1.6 0 1 0 3.20 0a1.6 1.6 0 1 0 -3.20 0Z"},{"k":"f","d":"M57.00 18.00a1.6 1.6 0 1 0 3.20 0a1.6 1.6 0 1 0 -3.20 0Z"},{"k":"f","d":"M227.80 22.00a2.2 2.2 0 1 0 4.40 0a2.2 2.2 0 1 0 -4.40 0Z"},{"k":"f","d":"M7.80 22.00a2.2 2.2 0 1 0 4.40 0a2.2 2.2 0 1 0 -4.40 0Z"},{"k":"f","d":"M186.0 23.0 C191.3 21.6 195.6 25.2 196.8 28.2 C193.7 29.1 188.2 28.1 186.0 23.0Z"},{"k":"f","d":"M200.0 21.0 C201.5 16.5 206.1 15.5 208.8 16.2 C207.9 18.8 204.6 22.1 200.0 21.0Z"},{"k":"f","d":"M186.0 23.0 C191.3 21.6 195.6 25.2 196.8 28.2 C193.7 29.1 188.2 28.1 186.0 23.0Z","m":[-1.0,0.0,0.0,1.0,240.0,0.0]},{"k":"f","d":"M200.0 21.0 C201.5 16.5 206.1 15.5 208.8 16.2 C207.9 18.8 204.6 22.1 200.0 21.0Z","m":[-1.0,0.0,0.0,1.0,240.0,0.0]},{"k":"f","d":"M120.00 13.51L128.49 22.00L120.00 30.49L111.51 22.00Z"},{"k":"h","d":"M117.60 22.00a2.4 2.4 0 1 0 4.80 0a2.4 2.4 0 1 0 -4.80 0Z"},{"k":"f","d":"M120.0 15.0 C116.0 10.8 117.6 5.4 120.0 3.0 C122.4 5.4 124.0 10.8 120.0 15.0Z"},{"k":"f","d":"M120.0 29.0 C123.0 32.1 121.8 36.2 120.0 38.0 C118.2 36.2 117.0 32.1 120.0 29.0Z"}]};
+
+      const TH_MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      const TH_MONTHS_LONG = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+      const TH_DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+
+      // ---------- วันที่ ----------
+      function parseISO(iso) {
+        const [y, m, d] = String(iso || '').split('-').map(Number);
+        return (y && m && d) ? { y, m, d } : null;
+      }
+      function formatThaiDate(iso) {
+        const p = parseISO(iso);
+        return p ? `${p.d} ${TH_MONTHS_SHORT[p.m - 1]} ${p.y + 543}` : '-';
+      }
+      function formatThaiDateLong(iso) {
+        const p = parseISO(iso);
+        return p ? `${p.d} ${TH_MONTHS_LONG[p.m - 1]} ${p.y + 543}` : '-';
+      }
+      function thaiWeekday(iso) {
+        const p = parseISO(iso);
+        return p ? 'วัน' + TH_DAYS[new Date(p.y, p.m - 1, p.d).getDay()] : '';
+      }
+      // บวกเดือนแบบไม่ล้นเดือน เช่น 31 ม.ค. + 1 เดือน = 28/29 ก.พ.
+      function addMonthsISO(iso, months) {
+        const p = parseISO(iso);
+        if (!p) return '';
+        const t = new Date(Date.UTC(p.y, p.m - 1 + months, 1));
+        const lastDay = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+        t.setUTCDate(Math.min(p.d, lastDay));
+        return t.toISOString().slice(0, 10);
+      }
+      function nowThaiText() {
+        const n = new Date();
+        const hh = String(n.getHours()).padStart(2, '0');
+        const mm = String(n.getMinutes()).padStart(2, '0');
+        return `${n.getDate()} ${TH_MONTHS_SHORT[n.getMonth()]} ${n.getFullYear() + 543} เวลา ${hh}:${mm} น.`;
+      }
+
+      // ---------- แปลผล HBV (ข้อความเดียวกับหน้าจอ) ----------
+      function hbvInterpretation(s, b, c) {
+        if (s === 'Negative' && b === 'Negative' && c === 'Negative') return { tone: 'warn', text: 'ยังไม่เคยติดเชื้อ และยังไม่มีภูมิคุ้มกัน' };
+        if (s === 'Negative' && b === 'Positive' && c === 'Positive') return { tone: 'ok', text: 'มีภูมิคุ้มกันจากการเคยติดเชื้อมาก่อน' };
+        if (s === 'Negative' && b === 'Positive' && c === 'Negative') return { tone: 'ok', text: 'มีภูมิคุ้มกันจากการฉีดวัคซีน' };
+        if (s === 'Positive' && b === 'Negative' && c === 'Positive') return { tone: 'bad', text: 'ติดเชื้อไวรัสตับอักเสบบี (HBsAg Positive)' };
+        if (s === 'Negative' && b === 'Negative' && c === 'Positive') return { tone: 'warn', text: 'Isolated Anti-HBc Positive (เคยติดเชื้อจนหาย รอภูมิขึ้น หรือเป็นพาหะแฝง)' };
+        return { tone: 'warn', text: 'รูปแบบผลเลือดไม่จำเพาะ' };
+      }
+
+      // ---------- ตัดคำภาษาไทย ----------
+      const hasSeg = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function';
+      const wordSeg = hasSeg ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
+      const graphSeg = hasSeg ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+      const splitWords = (s) => {
+        const segs = wordSeg ? Array.from(wordSeg.segment(s), x => x.segment) : (s.match(/\s+|[^\s]+/g) || []);
+        const out = [];                                    // ไม่ให้วงเล็บ/เครื่องหมายแยกจากคำ
+        segs.forEach(seg => {
+          const prev = out[out.length - 1];
+          if (prev !== undefined && (/^[)\]}”’.,:;!?%]+$/.test(seg) || /[(\[{“‘]$/.test(prev))) out[out.length - 1] = prev + seg;
+          else out.push(seg);
+        });
+        return out;
+      };
+      const splitGraphemes = (s) => graphSeg ? Array.from(graphSeg.segment(s), x => x.segment) : (s.match(/[\s\S][ัิ-ฺ็-๎]*/g) || []);
+
+      function wrapLines(ctx, text, maxW) {
+        const out = [];
+        String(text).split('\n').forEach(para => {
+          let line = '';
+          splitWords(para).forEach(piece => {
+            const cand = line + piece;
+            if (ctx.measureText(cand).width <= maxW) { line = cand; return; }
+            if (line.trim()) out.push(line.trimEnd());
+            line = piece.trimStart();
+            if (ctx.measureText(line).width > maxW) {        // คำเดียวยาวเกินบรรทัด → ตัดตามตัวอักษร
+              let chunk = '';
+              splitGraphemes(line).forEach(gr => {
+                if (chunk && ctx.measureText(chunk + gr).width > maxW) { out.push(chunk); chunk = gr; }
+                else chunk += gr;
+              });
+              line = chunk;
+            }
+          });
+          out.push(line.trimEnd());
+        });
+        return out;
+      }
+
+      // ---------- เครื่องมือวาด ----------
+      function painter(ctx, k) {
+        const P = {
+          sz: (s) => s * CFG.thToPt * k,
+          lh: (s) => s * CFG.thToPt * k * CFG.lineRatio,
+          set(s, w = 400, color = C.ink, align = 'left') {
+            ctx.font = `${w} ${P.sz(s).toFixed(2)}px ${CFG.font}`;
+            ctx.fillStyle = color;
+            ctx.textAlign = align;
+            ctx.textBaseline = 'middle';
+          },
+          width(t, s, w = 400) { P.set(s, w); return ctx.measureText(t).width; },
+          text(t, x, yMid, s, w = 400, color = C.ink, align = 'left') { P.set(s, w, color, align); ctx.fillText(t, x, yMid); },
+          wrap(t, maxW, s, w = 400) { P.set(s, w); return wrapLines(ctx, t == null ? '' : t, maxW); },
+          block(t, x, top, maxW, s, w = 400, color = C.ink, align = 'left') {
+            const lines = P.wrap(t, maxW, s, w);
+            const lh = P.lh(s);
+            const ax = align === 'center' ? x + maxW / 2 : align === 'right' ? x + maxW : x;
+            lines.forEach((ln, i) => P.text(ln, ax, top + lh * (i + 0.5), s, w, color, align));
+            return top + lh * lines.length;
+          },
+          dots(width, s) {
+            P.set(s);
+            const n = Math.max(3, Math.floor(width / ctx.measureText('.').width));
+            return '.'.repeat(n);
+          },
+          path(x, y, w, h, r) {
+            r = Math.min(r || 0, w / 2, h / 2);
+            ctx.beginPath();
+            if (r) {
+              ctx.moveTo(x + r, y);
+              ctx.arcTo(x + w, y, x + w, y + h, r);
+              ctx.arcTo(x + w, y + h, x, y + h, r);
+              ctx.arcTo(x, y + h, x, y, r);
+              ctx.arcTo(x, y, x + w, y, r);
+              ctx.closePath();
+            } else {
+              ctx.rect(x, y, w, h);
+            }
+          },
+          rect(x, y, w, h, o = {}) {
+            P.path(x, y, w, h, o.r);
+            if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+            if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 0.8; ctx.setLineDash([]); ctx.stroke(); }
+          },
+          line(x1, y1, x2, y2, color = C.line, lw = 0.8, dash = []) {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+            ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash);
+            ctx.stroke(); ctx.setLineDash([]);
+          }
+        };
+        return P;
+      }
+
+      // ---------- ลวดลายทอง (ลายมุม เส้นคั่น ตราสัญลักษณ์ ดาว) ----------
+      function goldGrad(ctx, x0, y0, x1, y1) {
+        const g = ctx.createLinearGradient(x0, y0, x1, y1);
+        g.addColorStop(0, '#fff3c6'); g.addColorStop(.3, '#ecc865'); g.addColorStop(.55, '#b88a2e');
+        g.addColorStop(.8, '#f5dc93'); g.addColorStop(1, '#c79a3a');
+        return g;
+      }
+      const pathCache = {};
+      const P2 = (d) => (pathCache[d] = pathCache[d] || new Path2D(d));
+      function drawOrn(ctx, name, x, y, w, flipX, flipY, hole) {
+        if (!ORN || !ORN[name] || typeof Path2D === 'undefined') return;
+        const vw = name === 'orn-corner' ? 140 : 240, vh = name === 'orn-corner' ? 140 : 44, s = w / vw;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(flipX ? -s : s, flipY ? -s : s);
+        const gr = goldGrad(ctx, 0, 0, vw, vh);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.3; ctx.setLineDash([]);
+        ORN[name].forEach(it => {
+          ctx.save();
+          if (it.m) ctx.transform(it.m[0], it.m[1], it.m[2], it.m[3], it.m[4], it.m[5]);
+          if (it.k === 's') { ctx.strokeStyle = gr; ctx.stroke(P2(it.d)); }
+          else if (it.k === 'h') { ctx.fillStyle = hole || '#0a1838'; ctx.fill(P2(it.d)); }
+          else { ctx.fillStyle = gr; ctx.fill(P2(it.d)); }
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+      function drawDivider(ctx, cx, top, w, armW) {
+        const h = w * 44 / 240, mid = top + h / 2;
+        [[cx - w / 2 + 4, cx - w / 2 - armW], [cx + w / 2 - 4, cx + w / 2 + armW]].forEach(([a, b]) => {
+          const g = ctx.createLinearGradient(a, 0, b, 0);
+          g.addColorStop(0, 'rgba(212,167,60,1)'); g.addColorStop(1, 'rgba(212,167,60,0)');
+          ctx.beginPath(); ctx.moveTo(a, mid); ctx.lineTo(b, mid); ctx.strokeStyle = g; ctx.lineWidth = .8; ctx.stroke();
+        });
+        drawOrn(ctx, 'orn-divider', cx - w / 2, top, w, false, false, '#0b1a40');
+        return top + h;
+      }
+      function drawEmblem(ctx, x, y, size) {
+        if (typeof Path2D === 'undefined') return;
+        ctx.save();
+        ctx.translate(x, y); ctx.scale(size / 100, size / 100);
+        const ring = goldGrad(ctx, 0, 0, 100, 100);
+        const fill = ctx.createLinearGradient(26, 17, 74, 76);
+        fill.addColorStop(0, '#fff3c8'); fill.addColorStop(.45, '#e2b955'); fill.addColorStop(1, '#a57a28');
+        const circle = (r, cy = 50) => { ctx.beginPath(); ctx.arc(50, cy, r, 0, Math.PI * 2); };
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        circle(47); ctx.setLineDash([1.5, 4.2]); ctx.lineWidth = 1.2; ctx.strokeStyle = ring; ctx.stroke(); ctx.setLineDash([]);
+        circle(42); ctx.lineWidth = 1.4; ctx.stroke();
+        circle(34, 52); ctx.globalAlpha = .35; ctx.lineWidth = 1; ctx.strokeStyle = '#f1d68a'; ctx.stroke(); ctx.globalAlpha = 1;
+        const shield = P2('M50 17 74 26.5v17.2C74 58.8 63.8 71 50 76 36.2 71 26 58.8 26 43.7V26.5z');
+        ctx.fillStyle = fill; ctx.fill(shield); ctx.lineWidth = .9; ctx.strokeStyle = '#fff3c8'; ctx.stroke(shield);
+        ctx.globalAlpha = .55; ctx.lineWidth = .8; ctx.strokeStyle = '#7a5518';
+        ctx.stroke(P2('M50 22.5 69 30v14c0 12.2-8 22.2-19 26.4C39 66.2 31 56.2 31 44V30z')); ctx.globalAlpha = 1;
+        ctx.fillStyle = '#0d1d47';
+        ctx.fill(P2('M56.5 29.5C48.2 28.6 42.6 34.4 42.6 41.4c0 3.4 2 5 3.9 6 1.6.9 1.6 3 0 3.9-1.9 1-3.9 2.6-3.9 6 0 6.6 5.4 11.6 13.6 10.6 7-.9 10.4-8.6 10.4-19.1 0-10.6-3.6-18.4-10.1-19.3z'));
+        ctx.lineWidth = 2.4; ctx.strokeStyle = '#0d1d47'; ctx.stroke(P2('M46.4 49.4c-4.6 0-7.6 3.2-7.6 7.6v6.4'));
+        ctx.fillStyle = '#a8232c'; ctx.fill(P2('M38.8 66.2c-1.5 2-2.4 3.4-2.4 4.6a2.4 2.4 0 0 0 4.8 0c0-1.2-.9-2.6-2.4-4.6z'));
+        ctx.globalAlpha = .85; ctx.lineWidth = 1.5; ctx.strokeStyle = '#f6dc94'; ctx.stroke(P2('M55 34.5c-3.6 1-5.8 3.8-6 7.2')); ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+      function drawSpark(ctx, cx, cy, size, color) {
+        if (typeof Path2D === 'undefined') return;
+        ctx.save(); ctx.translate(cx - size / 2, cy - size / 2); ctx.scale(size / 24, size / 24);
+        ctx.fillStyle = color; ctx.fill(P2('M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z'));
+        ctx.restore();
+      }
+      function seeded(seed) {
+        return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      }
+      function drawStars(ctx, W, H) {
+        const rnd = seeded(2569);
+        for (let i = 0; i < 120; i++) {
+          const x = rnd() * W, y = rnd() * H, r = .25 + rnd() * .75;
+          ctx.globalAlpha = .10 + rnd() * .35;
+          ctx.fillStyle = rnd() < .3 ? '#f1d68a' : '#fff6d8';
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      // ข้อความอังกฤษเว้นระยะตัวอักษรแบบป้ายทอง
+      function tracked(ctx, text, cx, y, size, color, track) {
+        ctx.font = `600 ${size.toFixed(2)}px ${CFG.deco}`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
+        const chars = Array.from(text), ws = chars.map(c => ctx.measureText(c).width);
+        const total = ws.reduce((a, b) => a + b, 0) + track * (chars.length - 1);
+        let x = cx - total / 2;
+        chars.forEach((c, i) => { ctx.fillText(c, x, y); x += ws[i] + track; });
+        return total;
+      }
+
+      // หัวข้อย่อย: เพชรทอง + ข้อความทอง
+      function heading(P, ctx, text, x, y) {
+        const s = 17, lh = P.lh(s), cy = y + lh / 2;
+        ctx.save(); ctx.translate(x + 4, cy); ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = goldGrad(ctx, -4, -4, 4, 4); ctx.fillRect(-3.4, -3.4, 6.8, 6.8); ctx.restore();
+        P.text(text, x + 14, cy, s, 700, C.goldL);
+        return y + lh + 5;
+      }
+
+      // ป้ายกำกับ : ค่า
+      function kv(P, label, value, w, o = {}) {
+        const ls = 15, vs = o.vs || 16, vw = o.vw || 600, vc = o.vc || C.ink, labelW = o.labelW || 70;
+        const lines = P.wrap(value || '-', w - labelW, vs, vw);
+        const h = Math.max(P.lh(ls), lines.length * P.lh(vs));
+        return {
+          h,
+          draw(x, top) {
+            P.text(label, x, top + P.lh(vs) / 2, ls, 400, C.muted);
+            lines.forEach((ln, i) => P.text(ln, x + labelW, top + P.lh(vs) * (i + 0.5), vs, vw, vc));
+          }
+        };
+      }
+
+      // ตารางพื้นครีม (เขียนด้วยปากกาได้) หัวตารางทอง
+      function table(P, ctx, x, y, cols, header, rows) {
+        const padX = 5, padY = 6, r = 7;
+        const totalW = cols.reduce((a, c) => a + c.w, 0);
+        const hs = 15;
+        const headLines = header.map((h, i) => P.wrap(h, cols[i].w - padX * 2, hs, 700));
+        const headH = Math.max(...headLines.map(l => l.length)) * P.lh(hs) + padY * 2;
+
+        const layouts = rows.map(row => row.map((cell, ci) => {
+          const inner = cols[ci].w - padX * 2;
+          const lines = [];
+          cell.forEach(run => {
+            let s = run.s || 16;
+            const t = run.dots ? (run.prefix || '') + P.dots(inner - (run.prefix ? P.width(run.prefix + (run.suffix || ''), s) : 0), s) + (run.suffix || '') : run.t;
+            if (run.fit) { while (s > 11 && P.width(t, s, run.w || 400) > inner) s -= 0.5; }   // ย่อให้อยู่บรรทัดเดียว
+            P.wrap(t, inner, s, run.w || 400).forEach(ln => lines.push({ t: ln, s, w: run.w || 400, c: run.c || C.paperInk }));
+          });
+          return { lines, h: lines.reduce((a, l) => a + P.lh(l.s), 0) };
+        }));
+        const rowH = Math.max(...layouts.map(rw => Math.max(...rw.map(c => c.h)))) + padY * 2;  // ทุกแถวสูงเท่ากัน
+        const bottom = y + headH + rowH * rows.length;
+
+        // เงาเรืองทองรอบตาราง
+        ctx.save(); ctx.shadowColor = 'rgba(241,214,138,.35)'; ctx.shadowBlur = 10;
+        P.rect(x, y, totalW, bottom - y, { r, fill: C.cream }); ctx.restore();
+
+        ctx.save(); P.path(x, y, totalW, bottom - y, r); ctx.clip();
+        const hg = ctx.createLinearGradient(0, y, 0, y + headH);
+        hg.addColorStop(0, '#fbe9ae'); hg.addColorStop(.5, '#e3bd5c'); hg.addColorStop(1, '#c39232');
+        ctx.fillStyle = hg; ctx.fillRect(x, y, totalW, headH);
+        layouts.forEach((_, ri) => { if (ri % 2 === 1) { ctx.fillStyle = C.cream2; ctx.fillRect(x, y + headH + rowH * ri, totalW, rowH); } });
+
+        let cx = x;
+        headLines.forEach((lines, i) => {
+          let ty = y + (headH - lines.length * P.lh(hs)) / 2;
+          lines.forEach(ln => { P.text(ln, cx + cols[i].w / 2, ty + P.lh(hs) / 2, hs, 700, '#1d1505', 'center'); ty += P.lh(hs); });
+          cx += cols[i].w;
+        });
+
+        layouts.forEach((row, ri) => {
+          const top = y + headH + rowH * ri;
+          let cx2 = x;
+          row.forEach((cell, ci) => {
+            const align = cols[ci].align || 'center';
+            const tx = align === 'center' ? cx2 + cols[ci].w / 2 : align === 'left' ? cx2 + padX : cx2 + cols[ci].w - padX;
+            let ty = top + (rowH - cell.h) / 2;
+            cell.lines.forEach(l => { P.text(l.t, tx, ty + P.lh(l.s) / 2, l.s, l.w, l.c, align); ty += P.lh(l.s); });
+            cx2 += cols[ci].w;
+          });
+        });
+
+        for (let ri = 1; ri <= rows.length; ri++) {
+          const ly = y + headH + rowH * ri;
+          if (ri < rows.length) P.line(x, ly, x + totalW, ly, C.creamLine, 0.7);
+        }
+        P.line(x, y + headH, x + totalW, y + headH, C.goldD, 1);
+        let vx = x;
+        cols.forEach((c, i) => { if (i) P.line(vx, y, vx, bottom, C.creamLine, 0.7); vx += c.w; });
+        ctx.restore();
+        P.rect(x, y, totalW, bottom - y, { r, stroke: C.gold, lw: 1.1 });
+        return bottom;
+      }
+
+      // ---------- จัดหน้าใบนัด ----------
+      function paint(ctx, d, k) {
+        const P = painter(ctx, k);
+        const W = CFG.pageW, H = CFG.pageH;
+        const L = 48, R = W - 48, CW = R - L;
+        const g = (v) => v * k;
+
+        // พื้นหลังน้ำเงินเข้มไล่เฉด + แสงฟ้า + ดาว
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#0d1d47'); bg.addColorStop(.55, '#081430'); bg.addColorStop(1, '#040a1c');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        [[W * .55, -60, 430, 'rgba(52,94,200,.40)'], [W * 1.05, H * 1.05, 400, 'rgba(28,58,133,.45)']].forEach(([gx, gy, rr, col]) => {
+          const rg = ctx.createRadialGradient(gx, gy, 0, gx, gy, rr);
+          rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+        });
+        drawStars(ctx, W, H);
+
+        // กรอบทองสองชั้น
+        const F = 15;
+        P.rect(F, F, W - F * 2, H - F * 2, { r: 4, stroke: 'rgba(212,167,60,.6)', lw: 0.9 });
+        P.rect(F + 4.5, F + 4.5, W - F * 2 - 9, H - F * 2 - 9, { r: 3, stroke: 'rgba(212,167,60,.22)', lw: 0.6 });
+
+        // ส่วนหัว: ตราสัญลักษณ์ + ชื่อหน่วยงาน + กล่องวันที่
+        let y = 36;
+        const em = 50;
+        drawEmblem(ctx, L - 2, y - 3, em);
+        const tx = L + em + 8;
+        let ty = y;
+        P.text('สถาบันบำราศนราดูร', tx, ty + P.lh(20) / 2, 20, 700, C.goldL); ty += P.lh(20);
+        P.text('หน่วยไตเทียม  กลุ่มการพยาบาล', tx, ty + P.lh(15) / 2, 15, 600, C.ink); ty += P.lh(15);
+        P.text('กรมควบคุมโรค  กระทรวงสาธารณสุข', tx, ty + P.lh(14) / 2, 14, 400, C.muted); ty += P.lh(14);
+        const hh = ty - y;
+        const bw = 150;
+        P.rect(R - bw, y, bw, hh, { r: 8, fill: 'rgba(212,167,60,.09)', stroke: C.line, lw: 0.8 });
+        P.text('วันที่ออกใบนัด', R - bw / 2, y + hh * 0.3, 14, 400, C.muted, 'center');
+        P.text(d.appointmentDate || '-', R - bw / 2, y + hh * 0.66, 17, 700, C.goldL, 'center');
+        y += hh + g(10);
+
+        const lg = ctx.createLinearGradient(L, 0, R, 0);
+        lg.addColorStop(0, 'rgba(198,151,55,0)'); lg.addColorStop(.2, '#e9c467'); lg.addColorStop(.5, '#fff0c0');
+        lg.addColorStop(.8, '#e9c467'); lg.addColorStop(1, 'rgba(198,151,55,0)');
+        P.line(L, y, R, y, lg, 1.1);
+        y += g(13);
+
+        // ชื่อเอกสาร
+        const tw = tracked(ctx, 'HEPATITIS B  ·  VACCINE APPOINTMENT', W / 2, y + g(4), 7.6 * k, C.gold, 2.2 * k);
+        drawSpark(ctx, W / 2 - tw / 2 - 12, y + g(4), 9 * k, C.goldL);
+        drawSpark(ctx, W / 2 + tw / 2 + 12, y + g(4), 9 * k, C.goldL);
+        y += g(11);
+        const title = 'ใบนัดหมายฉีดวัคซีนป้องกันไวรัสตับอักเสบบี';
+        const tW = P.width(title, 23, 700);
+        y = P.block(title, L, y, CW, 23, 700, goldGrad(ctx, W / 2 - tW / 2, 0, W / 2 + tW / 2, 0), 'center');
+        y = drawDivider(ctx, W / 2, y, 118 * k, 120 * k);
+        y += g(10);
+
+        // ข้อมูลผู้ป่วย
+        const pad = 11, innerW = CW - pad * 2, colGap = 16;
+        const colA = (innerW - colGap) * 0.58, colB = innerW - colGap - colA;
+        const infoRows = [
+          [kv(P, 'ชื่อ-นามสกุล', d.patientName, innerW, { vs: 19, vw: 700, vc: C.goldXL, labelW: 78 })],
+          [kv(P, 'วัคซีน', `${d.vaccineName}  ขนาด ${d.vaccineDose} mcg`, colA, { labelW: 78 }),
+           kv(P, 'วิธีให้ยา', d.administration, colB, { labelW: 62 })]
+        ];
+        const rowGap = g(5);
+        let ih = pad;
+        const rowTops = [];
+        infoRows.forEach((r, i) => { if (i) ih += rowGap * 2; rowTops.push(ih); ih += Math.max(...r.map(c => c.h)); });
+        ih += pad;
+        P.rect(L, y, CW, ih, { r: 8, fill: C.panel, stroke: C.line, lw: 0.8 });
+        infoRows.forEach((r, i) => {
+          const t = y + rowTops[i];
+          if (i) P.line(L + pad, t - rowGap, R - pad, t - rowGap, C.line2, 0.6, [2, 2]);
+          r.forEach((c, ci) => c.draw(L + pad + ci * (colA + colGap), t));
+        });
+        y += ih + g(12);
+
+        // ผลตรวจคัดกรอง
+        y = heading(P, ctx, 'ผลการตรวจคัดกรองก่อนรับวัคซีน', L, y);
+        const tests = [['Anti-HCV', d.resultHCV], ['HBsAg', d.HBsAg], ['Anti-HBs', d.AntiHBs], ['Anti-HBc', d.AntiHBc]];
+        const tg = 8, tw4 = (CW - tg * 3) / 4, th = P.lh(14) + P.lh(17) + 8;
+        tests.forEach(([name, val], i) => {
+          const x = L + i * (tw4 + tg);
+          const color = val === 'Positive' ? C.bad : val === 'Negative' ? C.ok : C.muted;
+          P.rect(x, y, tw4, th, { r: 7, fill: C.panel2, stroke: C.line, lw: 0.8 });
+          P.text(name, x + tw4 / 2, y + 4 + P.lh(14) / 2, 14, 600, C.muted, 'center');
+          P.text(val || '-', x + tw4 / 2, y + 4 + P.lh(14) + P.lh(17) / 2, 17, 700, color, 'center');
+        });
+        y += th + g(7);
+
+        const it = hbvInterpretation(d.HBsAg, d.AntiHBs, d.AntiHBc);
+        const tone = it.tone === 'bad' ? ['rgba(255,123,123,.13)', C.bad, '#ffc2c2'] : it.tone === 'ok' ? ['rgba(67,211,158,.12)', C.ok, '#b8f3dc'] : ['rgba(245,192,74,.12)', C.warn, '#fbe0a0'];
+        const iLines = P.wrap('แปลผลไวรัสตับอักเสบบี: ' + it.text, CW - 22, 15, 600);
+        const iH = iLines.length * P.lh(15) + 10;
+        P.rect(L, y, CW, iH, { r: 7, fill: tone[0] });
+        P.rect(L, y, 4, iH, { fill: tone[1] });
+        iLines.forEach((ln, i) => P.text(ln, L + 13, y + 5 + P.lh(15) * (i + 0.5), 15, 600, tone[2]));
+        y += iH + g(12);
+
+        // ตารางนัด
+        y = heading(P, ctx, 'ตารางนัดหมายการฉีดวัคซีน (สูตร 0, 1, 2 และ 6 เดือน)', L, y);
+        const pct = [0.09, 0.17, 0.27, 0.17, 0.30];
+        const cols = pct.map(p => ({ w: CW * p }));
+        const header = ['เข็มที่', 'ระยะเวลา', 'วันนัดฉีด', 'วันที่ฉีดจริง', 'ลงชื่อผู้ฉีด / หน่วยบริการ'];
+        const doses = [
+          ['1', 'เริ่มฉีด (Day 0)', d.firstDoseDate],
+          ['2', 'ครบ 1 เดือน', d.nextDose1Month],
+          ['3', 'ครบ 2 เดือน', d.nextDose2Months],
+          ['4', 'ครบ 6 เดือน', d.nextDose6Months]
+        ];
+        const rows = doses.map(([n, label, iso], i) => [
+          [{ t: n, s: 19, w: 700, c: '#0f1a40' }],
+          [{ t: label, s: 15 }],
+          [{ t: thaiWeekday(iso), s: 14, c: C.paperInk2 }, { t: formatThaiDateLong(iso), s: 16, w: 700, c: i ? '#7a5518' : '#0f1a40' }],
+          [{ t: '......./......./.......', s: 15, c: C.paperDots }],
+          i === 0
+            ? [{ dots: true, s: 15, c: C.paperDots }, { t: `(${d.administeredBy})`, s: 14, fit: true }]
+            : [{ dots: true, s: 15, c: C.paperDots }, { dots: true, prefix: '( ', suffix: ' )', s: 14, c: C.paperDots }]
+        ]);
+        y = table(P, ctx, L, y, cols, header, rows);
+        y += g(13);
+
+        // คำแนะนำ
+        y = heading(P, ctx, 'คำแนะนำสำหรับผู้ป่วยและหน่วยบริการ', L, y);
+        const notes = [
+          'กรุณานำใบนัดฉบับนี้แสดงต่อเจ้าหน้าที่ทุกครั้งเมื่อเข้ารับการฉีดวัคซีนเข็มถัดไป (สามารถเข้ารับบริการฉีดต่อเนื่องได้ที่สถานพยาบาลใกล้บ้านตามวันที่กำหนด)',
+          'ควรตรวจติดตามระดับภูมิคุ้มกัน (Anti-HBs) หลังฉีดวัคซีนครบ 4 เข็มแล้วประมาณ 1–2 เดือน (ระดับภูมิคุ้มกันที่ป้องกันโรคได้คือ ≥ 10 mIU/ml)'
+        ];
+        const ns = 15, nPad = 8, indent = 16;
+        const noteLines = notes.map(n => P.wrap(n, CW - 14 - nPad - indent, ns));
+        const nH = noteLines.reduce((a, l) => a + l.length, 0) * P.lh(ns) + nPad * 2;
+        P.rect(L, y, CW, nH, { r: 7, fill: C.panel2, stroke: C.line2, lw: 0.6 });
+        P.rect(L, y, 4, nH, { fill: goldGrad(ctx, L, y, L + 4, y + nH) });
+        let ny = y + nPad;
+        noteLines.forEach((lines, i) => {
+          P.text(`${i + 1}.`, L + 14, ny + P.lh(ns) / 2, ns, 700, C.goldL);
+          lines.forEach(ln => { P.text(ln, L + 14 + indent, ny + P.lh(ns) / 2, ns, 400, C.ink2); ny += P.lh(ns); });
+        });
+        y += nH + g(14);
+
+        // ช่องลงชื่อ (พื้นครีม เขียนด้วยปากกาได้)
+        const sw = 262, sx = R - sw, sc = sx + sw / 2, sp = 8;
+        const sh = P.lh(16) * 2 + P.lh(15) * 2 + g(2) + sp * 2;
+        ctx.save(); ctx.shadowColor = 'rgba(241,214,138,.3)'; ctx.shadowBlur = 8;
+        P.rect(sx, y, sw, sh, { r: 8, fill: C.cream }); ctx.restore();
+        P.rect(sx, y, sw, sh, { r: 8, stroke: C.gold, lw: 1 });
+        let sy = y + sp;
+        const signPrefix = 'ลงชื่อ ';
+        P.text(signPrefix + P.dots(sw - 26 - P.width(signPrefix, 16), 16), sc, sy + P.lh(16) / 2, 16, 400, C.paperInk, 'center'); sy += P.lh(16) + g(2);
+        P.text(`( ${d.administeredBy} )`, sc, sy + P.lh(16) / 2, 16, 700, C.paperInk, 'center'); sy += P.lh(16);
+        P.text('พยาบาลผู้ออกใบนัด', sc, sy + P.lh(15) / 2, 15, 400, C.paperInk2, 'center'); sy += P.lh(15);
+        P.text('หน่วยไตเทียม สถาบันบำราศนราดูร', sc, sy + P.lh(15) / 2, 15, 400, C.paperInk2, 'center');
+        const contentBottom = y + sh;
+
+        // ท้ายกระดาษ
+        const fy = H - 32;
+        P.line(L, fy - 9, R, fy - 9, C.line2, 0.6);
+        P.text('หน่วยไตเทียม สถาบันบำราศนราดูร  •  ระบบแปลผล Hepatitis & ใบนัดวัคซีน', L, fy, 12, 400, C.muted);
+        P.text('ออกเอกสารเมื่อ ' + nowThaiText(), R, fy, 12, 400, C.muted, 'right');
+
+        // ลายมุมทองทั้ง 4 มุม
+        const cs = 58, co = F - 6;
+        drawOrn(ctx, 'orn-corner', co, co, cs, false, false, '#0c1a42');
+        drawOrn(ctx, 'orn-corner', W - co, co, cs, true, false, '#0c1a42');
+        drawOrn(ctx, 'orn-corner', co, H - co, cs, false, true, '#050c22');
+        drawOrn(ctx, 'orn-corner', W - co, H - co, cs, true, true, '#050c22');
+
+        return contentBottom;
+      }
+
+      function render(d) {
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(CFG.pageW * CFG.scale);
+        cv.height = Math.round(CFG.pageH * CFG.scale);
+        const ctx = cv.getContext('2d');
+        const limit = CFG.pageH - 50;
+        // ถ้าเนื้อหายาวเกิน 1 หน้า ระบบย่อขนาดทั้งหน้าลงเล็กน้อยอัตโนมัติ (ไม่ตัดข้อความ)
+        for (const k of [1, 0.96, 0.92, 0.88, 0.84, 0.8]) {
+          ctx.setTransform(CFG.scale, 0, 0, CFG.scale, 0, 0);
+          if (paint(ctx, d, k) <= limit) break;
+        }
+        return cv;
+      }
+
+      // ---------- ประกอบไฟล์ PDF (A4 แนวตั้ง 1 หน้า) ----------
+      function pdfHexText(str) {
+        let hex = 'FEFF';
+        for (let i = 0; i < str.length; i++) hex += str.charCodeAt(i).toString(16).padStart(4, '0').toUpperCase();
+        return `<${hex}>`;
+      }
+      function pdfDate() {
+        const n = new Date(), p = (v) => String(v).padStart(2, '0');
+        const off = -n.getTimezoneOffset(), sign = off >= 0 ? '+' : '-', a = Math.abs(off);
+        return `(D:${n.getFullYear()}${p(n.getMonth() + 1)}${p(n.getDate())}${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}${sign}${p(Math.floor(a / 60))}'${p(a % 60)}')`;
+      }
+      function buildPdf(jpeg, imgW, imgH, title) {
+        const enc = new TextEncoder();
+        const parts = [], offsets = [];
+        let pos = 0;
+        const push = (chunk) => { const b = typeof chunk === 'string' ? enc.encode(chunk) : chunk; parts.push(b); pos += b.length; };
+        const obj = (n, body) => { offsets[n] = pos; push(`${n} 0 obj\n${body}\nendobj\n`); };
+        const pw = CFG.pageW.toFixed(2), ph = CFG.pageH.toFixed(2);
+
+        push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A])); // %PDF-1.4
+        obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+        obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+        obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im1 4 0 R >> /ProcSet [/PDF /ImageC] >> /Contents 5 0 R >>`);
+        offsets[4] = pos;
+        push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
+        push(jpeg);
+        push('\nendstream\nendobj\n');
+        const content = `q\n${pw} 0 0 ${ph} 0 0 cm\n/Im1 Do\nQ\n`;
+        obj(5, `<< /Length ${content.length} >>\nstream\n${content}endstream`);
+        obj(6, `<< /Title ${pdfHexText(title)} /Author ${pdfHexText('หน่วยไตเทียม สถาบันบำราศนราดูร')} /Producer (HD Unit Appointment System) /CreationDate ${pdfDate()} >>`);
+
+        const xrefPos = pos;
+        let xref = 'xref\n0 7\n0000000000 65535 f \n';
+        for (let i = 1; i <= 6; i++) xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        push(`${xref}trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+        return new Blob(parts, { type: 'application/pdf' });
+      }
+
+      // ---------- โหลดฟอนต์ให้พร้อมก่อนวาด ----------
+      const FONT_SAMPLE = 'ใบนัดวัคซีน ไวรัสตับอักเสบบี ABC abc 0123';
+      const NEED = [['400', 'Sarabun'], ['600', 'Sarabun'], ['700', 'Sarabun'], ['600', 'Cinzel']];
+      async function ensureFonts() {
+        if (!document.fonts || !document.fonts.load) return;
+        if (NEED.every(([w, f]) => document.fonts.check(`${w} 16px ${f}`, FONT_SAMPLE))) return;
+        const loads = NEED.map(([w, f]) => document.fonts.load(`${w} 16px ${f}`, FONT_SAMPLE).catch(() => null));
+        await Promise.race([Promise.all(loads), new Promise(r => setTimeout(r, 6000))]);
+      }
+      window.addEventListener('load', () => { ensureFonts(); });
+
+      function fileNameFor(d) {
+        const safe = String(d.patientName || 'ผู้ป่วย').replace(/[\\/:*?"<>|#%]+/g, '').trim().replace(/\s+/g, '_');
+        return `ใบนัดวัคซีนHBV_${safe}_${d.firstDoseDate || ''}.pdf`;
+      }
+
+      async function create(d) {
+        await ensureFonts();
+        const canvas = render(d);
+        const jpegBlob = await new Promise((res, rej) =>
+          canvas.toBlob(b => b ? res(b) : rej(new Error('แปลงภาพเอกสารไม่สำเร็จ')), 'image/jpeg', CFG.jpegQuality));
+        const jpeg = new Uint8Array(await new Response(jpegBlob).arrayBuffer());
+        const pdfBlob = buildPdf(jpeg, canvas.width, canvas.height, `ใบนัดฉีดวัคซีนไวรัสตับอักเสบบี - ${d.patientName || ''}`);
+        const file = new File([pdfBlob], fileNameFor(d), { type: 'application/pdf', lastModified: Date.now() });
+        return { file, previewBlob: jpegBlob };
+      }
+
+      global.formatThaiDate = formatThaiDate;
+      global.addMonthsISO = addMonthsISO;
+      global.AppointmentPdf = { create, render };
+    })(window);
+
+  </script>
+
+  <!-- ===================================================================== ส่วนการทำงานของหน้าจอ -->
   <script>
     const LOCAL_STORAGE_KEY = "bamras_hbv_local_records_v3";
-    let activeAppointmentData = null;
-    let preGeneratedPdfFile = null;
+    const isLineInApp = /\bLine\//i.test(navigator.userAgent);
+    let current = null;     // { data, file, previewUrl }
 
-    $(document).ready(function () {
-      const todayThai = new Date().toLocaleDateString('th-TH', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const radioVal = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+
+    // ---------- ไอคอน (ชุดเดียวกับ Action Plan) ----------
+    const I = {
+      pdf: '<path d="M14 3H7.2A2.2 2.2 0 0 0 5 5.2v13.6A2.2 2.2 0 0 0 7.2 21h9.6a2.2 2.2 0 0 0 2.2-2.2V8z"/><path d="M14 3v5h5"/><g class="bounce"><path d="M12 10.5v6.2M9.4 14.2 12 16.8l2.6-2.6"/></g>',
+      download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
+      share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
+      check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+      alert: '<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.3v.2"/>',
+      info: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.8v.2"/>',
+      close: '<path d="M6 6l12 12M18 6 6 18"/>',
+      trash: '<g class="lid"><path d="M4 6.5h16M9.5 6.5V4.5h5v2"/></g><path d="M6 6.5l1 13a1.5 1.5 0 0 0 1.5 1.4h7a1.5 1.5 0 0 0 1.5-1.4l1-13"/><path d="M10 10.5v6M14 10.5v6"/>',
+      calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 9.6h17M8 3v4M16 3v4"/><path class="draw" pathLength="1" d="m8.8 14.8 2.2 2.2 4.4-4.4"/>',
+      clock: '<circle cx="12" cy="12" r="8.5"/><path class="spin" style="transform-origin:12px 12px;transform-box:view-box;animation-duration:60s" d="M12 7.5V12l3 2"/>',
+      drop: '<path d="M12 3.5c3.6 4.4 6 7.7 6 10.6a6 6 0 0 1-12 0c0-2.9 2.4-6.2 6-10.6z"/><path class="ecg" pathLength="1" d="M8 14.6h2l1-2.2 1.6 4 1.1-2.6.8.8H16"/>',
+      shieldCheck: '<path d="M12 2.8 19.5 6v5.6c0 4.6-3.2 8.3-7.5 9.6-4.3-1.3-7.5-5-7.5-9.6V6z"/><path class="draw" pathLength="1" d="m8.6 12 2.4 2.4 4.6-4.8"/>',
+      shieldAlert: '<path d="M12 2.8 19.5 6v5.6c0 4.6-3.2 8.3-7.5 9.6-4.3-1.3-7.5-5-7.5-9.6V6z"/><path d="M12 8v4.6M12 15.6v.2"/>',
+      virus: '<circle cx="12" cy="12" r="4.6"/><g class="spin"><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M5.6 18.4l1.9-1.9M16.5 7.5l1.9-1.9"/></g><circle class="fill" cx="10.6" cy="11" r=".9"/><circle class="fill" cx="13.4" cy="13.2" r=".7"/>',
+      user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.8-4 3.6-6.2 7.2-6.2s6.4 2.2 7.2 6.2"/>',
+      badge: '<rect x="4" y="5" width="16" height="15" rx="2.2"/><path d="M9 5V3.5h6V5"/><path d="M12 9.5v5M9.5 12h5"/>',
+      capsule: '<rect x="3.2" y="8.6" width="17.6" height="6.8" rx="3.4" transform="rotate(-35 12 12)"/><path d="m9.3 8.3 5.4 7.4"/>',
+      syringe: '<path d="m17.5 3.5 3 3M19 5l-3 3"/><path d="M16.5 7.5 8 16l-3.6.9.9-3.6L13.8 4.8z"/><path d="m11 7.6 1.6 1.6M9.2 9.4l1.6 1.6"/><path d="M4.8 19.2 3 21"/>',
+      folder: '<path d="M3.5 7.2a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle class="fill twinkle" cx="16.5" cy="13.4" r="1"/>',
+      phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10.5 18.5h3"/><circle class="fill twinkle" cx="12" cy="6" r=".8"/>',
+      hospital: '<path d="M4 21V7.5L12 3l8 4.5V21"/><path d="M2.5 21h19"/><path d="M12 8.5v5M9.5 11h5"/><path d="M10 21v-3.5h4V21"/>',
+      spark: '<path class="twinkle" d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/>'
+    };
+    const icon = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
+    const corners = (dark) => ['tl', 'tr', 'bl', 'br'].map(c => `<svg class="corner ${c}${dark ? ' dark-orn' : ''}" viewBox="0 0 140 140" aria-hidden="true"><use href="#orn-corner"/></svg>`).join('');
+    const divider = (dark) => `<div class="divider${dark ? ' dark-orn' : ''}"><svg viewBox="0 0 240 44" aria-hidden="true"><use href="#orn-divider"/></svg></div>`;
+
+    function hydrate(root = document) {
+      root.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
+      root.querySelectorAll('[data-divider]').forEach(el => { el.outerHTML = divider(); });
+      root.querySelectorAll('.frame:not([data-orn])').forEach(f => { f.insertAdjacentHTML('afterbegin', corners()); f.dataset.orn = '1'; });
+      root.querySelectorAll('.tilt:not([data-glare])').forEach(t => { t.insertAdjacentHTML('beforeend', '<span class="glare"></span>'); t.dataset.glare = '1'; });
+    }
+
+    // ---------- การ์ดคลี่ + เอียงตามเมาส์ ----------
+    let unfoldObs = null;
+    function observeUnfold(root = document) {
+      const els = root.querySelectorAll('.unfold:not(.in)');
+      if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+      if (!unfoldObs) unfoldObs = new IntersectionObserver(entries => {
+        let k = 0;
+        entries.forEach(en => {
+          if (!en.isIntersecting) return;
+          en.target.style.setProperty('--ud', (k++ * .09).toFixed(2) + 's');
+          en.target.classList.add('in'); unfoldObs.unobserve(en.target);
+        });
+      }, { rootMargin: '0px 0px 4% 0px', threshold: .02 });
+      els.forEach(e => unfoldObs.observe(e));
+    }
+    function replayUnfold(el) {
+      el.classList.remove('in'); el.classList.add('unfold');
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+    }
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      let tiltEl = null;
+      const resetTilt = el => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); };
+      document.addEventListener('pointermove', e => {
+        const el = e.target.closest ? e.target.closest('.tilt') : null;
+        if (tiltEl && tiltEl !== el) resetTilt(tiltEl);
+        tiltEl = el; if (!el) return;
+        const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        el.style.setProperty('--ry', ((px - .5) * 8).toFixed(2) + 'deg');
+        el.style.setProperty('--rx', ((.5 - py) * 6).toFixed(2) + 'deg');
+        el.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+        el.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+      }, { passive: true });
+    }
+
+    // ---------- ดาวระยิบ + หิมะ ----------
+    function makeStars() {
+      const box = $('#stars');
+      const n = innerWidth < 600 ? 38 : 70;
+      let h = '';
+      for (let i = 0; i < n; i++) {
+        h += `<i style="left:${(Math.random() * 100).toFixed(2)}%;top:${(Math.random() * 100).toFixed(2)}%;--t:${(3 + Math.random() * 4).toFixed(1)}s;--d:${(Math.random() * 5).toFixed(1)}s;--o:${(.35 + Math.random() * .55).toFixed(2)}"></i>`;
+      }
+      box.innerHTML = h;
+    }
+    const Snow = (() => {
+      const cv = document.getElementById('snow');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!cv || !cv.getContext) return { start() {} };
+      const ctx = cv.getContext('2d');
+      let W = 0, H = 0, D = 1, flakes = [], last = 0, acc = 0;
+      const spr = (() => {
+        const o = document.createElement('canvas'); o.width = o.height = 24;
+        const g = o.getContext('2d'), gr = g.createRadialGradient(12, 12, 0, 12, 12, 12);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(235,244,255,.55)'); gr.addColorStop(1, 'rgba(220,235,255,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 24, 24); return o;
+      })();
+      const mk = (top) => ({
+        x: Math.random() * W, y: top ? -10 - Math.random() * 40 : Math.random() * H,
+        r: .9 + Math.pow(Math.random(), 2.2) * 2.6, vy: 14 + Math.random() * 26, sw: .4 + Math.random() * 1.1,
+        ph: Math.random() * 6.28, a: .22 + Math.random() * .38
       });
-      $('#appointmentDate').val(todayThai);
+      function resize() {
+        D = Math.min(window.devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
+        cv.width = Math.round(W * D); cv.height = Math.round(H * D);
+        const want = Math.round(Math.min(110, Math.max(36, W * H / 14000)));
+        while (flakes.length < want) flakes.push(mk(false));
+        flakes.length = want;
+      }
+      function frame(now) {
+        requestAnimationFrame(frame);
+        if (document.hidden) { last = now; return; }
+        const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+        acc += dt; if (acc < 1 / 40) return; const step = acc; acc = 0;
+        ctx.setTransform(D, 0, 0, D, 0, 0); ctx.clearRect(0, 0, W, H);
+        const t = now / 1000;
+        for (const f of flakes) {
+          f.y += f.vy * step; f.x += Math.sin(t * f.sw + f.ph) * 12 * step;
+          if (f.y > H + 10) Object.assign(f, mk(true));
+          if (f.x < -10) f.x = W + 10; else if (f.x > W + 10) f.x = -10;
+          const s = f.r * 4;
+          ctx.globalAlpha = f.a; ctx.drawImage(spr, f.x - s / 2, f.y - s / 2, s, s);
+        }
+        ctx.globalAlpha = 1;
+      }
+      return {
+        start() {
+          resize(); addEventListener('resize', resize);
+          if (reduce) { ctx.setTransform(D, 0, 0, D, 0, 0); flakes.forEach(f => { ctx.globalAlpha = f.a * .6; ctx.drawImage(spr, f.x, f.y, f.r * 4, f.r * 4); }); return; }
+          requestAnimationFrame(frame);
+        }
+      };
+    })();
 
+    // ---------- แจ้งเตือน + หน้าต่าง ----------
+    function toast(msg, type) {
+      const t = document.createElement('div');
+      t.className = 'toast' + (type === 'bad' ? ' bad' : '');
+      t.innerHTML = icon(type === 'bad' ? 'alert' : type === 'info' ? 'info' : 'check') + `<span>${esc(msg)}</span>`;
+      $('#toasts').appendChild(t);
+      setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 380); }, type === 'bad' ? 5500 : 3000);
+    }
+    function openModal(html, cls = '', opt = {}) {
+      const w = document.createElement('div');
+      w.className = 'modal-wrap';
+      w.innerHTML = `<div class="modal ${opt.glow === false ? '' : 'glow-run slow'} ${cls}" role="dialog" aria-modal="true">${corners(true)}${html}</div>`;
+      $('#modalRoot').appendChild(w);
+      hydrate(w);
+      document.body.style.overflow = 'hidden';
+      w.addEventListener('mousedown', e => { if (e.target === w && !w.dataset.busy) closeModal(w); });
+      w.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(w); });
+      return w;
+    }
+    function closeModal(w) {
+      w = w || $('#modalRoot .modal-wrap:last-child');
+      if (!w || w.classList.contains('out')) return;
+      w.classList.add('out');
+      setTimeout(() => { w.remove(); if (!$('#modalRoot .modal-wrap')) document.body.style.overflow = ''; }, 220);
+    }
+    function confirmBox(title, msg, okText = 'ยืนยัน', danger) {
+      return new Promise(res => {
+        const w = openModal(`<div class="m-head"><div class="deco">Confirm</div><h3>${esc(title)}</h3></div>${divider(true)}
+          <div class="m-body confirm-msg">${msg}</div>
+          <div class="m-foot"><button class="btn btn-line" data-r="0">ยกเลิก</button><button class="btn ${danger ? 'btn-danger' : 'btn-gold'}" data-r="1">${okText}</button></div>`, 'sm');
+        w.dataset.busy = '1';
+        w.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { delete w.dataset.busy; closeModal(w); res(b.dataset.r === '1'); } });
+      });
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const w = $('#modalRoot .modal-wrap:last-child');
+      if (w && !w.dataset.busy) closeModal(w);
+    });
+
+    // ---------- เริ่มทำงาน ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      hydrate();
+      makeStars();
+      Snow.start();
+      observeUnfold();
+
+      $('#appointmentDate').value = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
       renderLocalHistory();
 
-      $('input[name="resultHCV"]').on('change', showRecommendationHCV);
-      $('input[name="HBsAg"], input[name="AntiHBs"], input[name="AntiHBc"]').on('change', showRecommendationHBV);
+      $$('.tabs .chip').forEach(c => c.addEventListener('click', () => showTab(c.dataset.tab)));
+      $$('input[name="resultHCV"]').forEach(r => r.addEventListener('change', showRecommendationHCV));
+      $$('input[name="HBsAg"], input[name="AntiHBs"], input[name="AntiHBc"]').forEach(r => r.addEventListener('change', showRecommendationHBV));
 
-      $('#firstDoseDate').on('change', function () {
-        const firstDose = $(this).val();
-        if (firstDose) {
-          $('#nextDose1Month').val(calculateNextDoseDate(firstDose, 1));
-          $('#nextDose2Months').val(calculateNextDoseDate(firstDose, 2));
-          $('#nextDose6Months').val(calculateNextDoseDate(firstDose, 6));
+      $('#firstDoseDate').addEventListener('change', function () {
+        if (this.value) {
+          $('#nextDose1Month').value = addMonthsISO(this.value, 1);
+          $('#nextDose2Months').value = addMonthsISO(this.value, 2);
+          $('#nextDose6Months').value = addMonthsISO(this.value, 6);
+        }
+      });
+      ['patientName', 'firstDoseDate', 'administeredBy'].forEach(id => $('#' + id).addEventListener('input', e => e.target.classList.remove('err')));
+
+      // ปุ่มเดียว: ตรวจข้อมูล → บันทึกในเครื่อง → สร้าง PDF → เปิดหน้าแชร์/ดาวน์โหลด
+      $('#btnCreatePdf').addEventListener('click', async () => {
+        const data = getAppointmentData();
+        if (!data) return;
+        saveToLocalStorage(data);
+        await openPdf(data);
+      });
+
+      $('#localHistoryList').addEventListener('click', async e => {
+        const b = e.target.closest('button[data-action]');
+        if (!b) return;
+        const id = b.dataset.id;
+        const item = loadRecords().find(r => String(r.id) === id);
+        if (!item) return;
+        if (b.dataset.action === 'open') { openPdf(item); return; }
+        if (await confirmBox('ลบใบนัดนี้?', `ใบนัดของ <b>${esc(item.patientName)}</b> จะถูกลบออกจากเครื่องนี้`, 'ลบ', true)) {
+          storeRecords(loadRecords().filter(r => String(r.id) !== id));
+          renderLocalHistory();
+          toast('ลบใบนัดแล้ว');
         }
       });
 
-      // 1. บันทึกลงเครื่อง
-      $('#btnSaveLocal').on('click', function () {
-        const data = getAppointmentData();
-        if (!data) return;
-
-        saveToLocalStorage(data);
-        Swal.fire({
-          icon: 'success',
-          title: 'บันทึกในเครื่องเรียบร้อย!',
-          text: 'สามารถเปิดดู โหลด หรือแชร์ส่งต่อได้ในแท็บ "ใบนัดในเครื่องนี้"',
-          timer: 2000,
-          showConfirmButton: false
-        });
-      });
-
-      // 2. ดูตัวอย่างใบนัด
-      $('#btnPreviewPdf').on('click', async function () {
-        const data = getAppointmentData();
-        if (!data) return;
-
-        saveToLocalStorage(data);
-        activeAppointmentData = data;
-        $('#previewModalBody').html(buildAppointmentHtml(data));
-
-        preGeneratedPdfFile = await createPdfFileObject(data);
-        new bootstrap.Modal(document.getElementById('pdfPreviewModal')).show();
-      });
-
-      // 3. โหลดไฟล์ PDF
-      $('#btnDownloadPdf').on('click', async function () {
-        const data = getAppointmentData();
-        if (!data) return;
-        saveToLocalStorage(data);
-        await triggerDownloadPdf(data);
-      });
-
-      $('#modalDownloadBtn').on('click', async function () {
-        if (!activeAppointmentData) return;
-        await triggerDownloadPdf(activeAppointmentData);
-      });
-
-      // 4. แชร์ส่งต่อ PDF
-      $('#btnSharePdf').on('click', async function () {
-        const data = getAppointmentData();
-        if (!data) return;
-        saveToLocalStorage(data);
-        await triggerSharePdf(data);
-      });
-
-      $('#modalShareBtn').on('click', async function () {
-        if (!activeAppointmentData) return;
-        await triggerSharePdf(activeAppointmentData, preGeneratedPdfFile);
-      });
-
-      // ล้างประวัติทั้งหมด
-      $('#btnClearLocalHistory').on('click', function () {
-        Swal.fire({
-          title: 'ยืนยันการล้างประวัติ?',
-          text: 'ข้อมูลใบนัดที่เก็บในเครื่องนี้จะถูกลบทั้งหมด',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonColor: '#d33',
-          confirmButtonText: 'ลบทั้งหมด',
-          cancelButtonText: 'ยกเลิก'
-        }).then((res) => {
-          if (res.isConfirmed) {
-            localStorage.removeItem(LOCAL_STORAGE_KEY);
-            renderLocalHistory();
-          }
-        });
+      $('#btnClearLocalHistory').addEventListener('click', async () => {
+        if (await confirmBox('ยืนยันการล้างประวัติ?', 'ข้อมูลใบนัดที่เก็บในเครื่องนี้จะถูกลบทั้งหมด', 'ลบทั้งหมด', true)) {
+          try { localStorage.removeItem(LOCAL_STORAGE_KEY); } catch (e) {}
+          renderLocalHistory();
+          toast('ล้างประวัติเรียบร้อย');
+        }
       });
     });
 
-    function calculateNextDoseDate(startDate, monthsToAdd) {
-      const date = new Date(startDate);
-      date.setMonth(date.getMonth() + monthsToAdd);
-      return date.toISOString().split('T')[0];
+    function showTab(name) {
+      $$('.tab-pane').forEach(p => { p.hidden = p.id !== name + '-pane'; });
+      $$('.tabs .chip').forEach(c => { const on = c.dataset.tab === name; c.classList.toggle('on', on); c.setAttribute('aria-selected', on); });
+      observeUnfold();
+    }
+
+    // ---------- แปลผล ----------
+    function resCard(tone, iconName, title, body, hot) {
+      return `<div class="res ${tone} tilt${hot ? ' glow-run hot' : ''}"><h4>${icon(iconName)}<span>${title}</span></h4>${body}<span class="glare"></span></div>`;
     }
 
     function showRecommendationHCV() {
-      const result = document.querySelector('input[name="resultHCV"]:checked')?.value;
-      const box = document.getElementById('recommendationHCV');
+      const result = radioVal('resultHCV');
+      const box = $('#recommendationHCV');
       if (result === 'Negative') {
-        box.innerHTML = `
-          <div class="result-card-negative">
-            <h5 class="fw-bold text-success mb-2"><i class="bi bi-check-circle-fill me-2"></i>แปลผล: ไม่พบการติดเชื้อไวรัสตับอักเสบซี (Anti-HCV Negative)</h5>
-            <ul class="mb-0 small">
-              <li>ควรติดตามค่าการทำงานของตับ (ALT) ทุก 1 เดือน</li>
-              <li>ตรวจคัดกรอง Anti-HCV ซ้ำทุก 6 เดือน ตามมาตรฐานหน่วยไตเทียม</li>
-            </ul>
-          </div>`;
+        box.innerHTML = resCard('ok', 'shieldCheck', 'แปลผล: ไม่พบการติดเชื้อไวรัสตับอักเสบซี (Anti-HCV Negative)', `
+          <ul>
+            <li>ควรติดตามค่าการทำงานของตับ (ALT) ทุก 1 เดือน</li>
+            <li>ตรวจคัดกรอง Anti-HCV ซ้ำทุก 6 เดือน ตามมาตรฐานหน่วยไตเทียม</li>
+          </ul>`);
       } else if (result === 'Positive') {
-        box.innerHTML = `
-          <div class="result-card-positive">
-            <h5 class="fw-bold text-danger mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>แปลผล: ตรวจพบภูมิคุ้มกันไวรัสตับอักเสบซี (Anti-HCV Positive)</h5>
-            <p class="small mb-2"><strong>หมายเหตุ:</strong> ต้องส่งตรวจยืนยัน HCV RNA / NAT เพื่อแยกภาวะ "กำลังติดเชื้อ" หรือ "เคยติดเชื้อและหายแล้ว"</p>
-            <ul class="mb-0 small">
-              <li><strong>1. รายงานแพทย์:</strong> ส่งตรวจยืนยัน HCV RNA ทันที</li>
-              <li><strong>2. การจัดการเครื่องและรอบฟอก:</strong> จัดกลุ่มผู้ป่วย แยกเครื่องฟอกเลือด และจัดรอบฟอกท้ายวัน</li>
-              <li><strong>3. การฆ่าเชื้อ:</strong> ทำความสะอาดพื้นผิวภายนอกเครื่องด้วย 0.5% Sodium Hypochlorite ทันทีหลัง Off HD และสวม PPE เคร่งครัด</li>
-            </ul>
-          </div>`;
+        box.innerHTML = resCard('bad', 'alert', 'แปลผล: ตรวจพบภูมิคุ้มกันไวรัสตับอักเสบซี (Anti-HCV Positive)', `
+          <p><strong>หมายเหตุ:</strong> ต้องส่งตรวจยืนยัน HCV RNA / NAT เพื่อแยกภาวะ "กำลังติดเชื้อ" หรือ "เคยติดเชื้อและหายแล้ว"</p>
+          <ul>
+            <li><strong>1. รายงานแพทย์:</strong> ส่งตรวจยืนยัน HCV RNA ทันที</li>
+            <li><strong>2. การจัดการเครื่องและรอบฟอก:</strong> จัดกลุ่มผู้ป่วย แยกเครื่องฟอกเลือด และจัดรอบฟอกท้ายวัน</li>
+            <li><strong>3. การฆ่าเชื้อ:</strong> ทำความสะอาดพื้นผิวภายนอกเครื่องด้วย 0.5% Sodium Hypochlorite ทันทีหลัง Off HD และสวม PPE เคร่งครัด</li>
+          </ul>`, true);
       }
     }
 
     function showRecommendationHBV() {
-      const HBsAg = document.querySelector('input[name="HBsAg"]:checked')?.value;
-      const AntiHBs = document.querySelector('input[name="AntiHBs"]:checked')?.value;
-      const AntiHBc = document.querySelector('input[name="AntiHBc"]:checked')?.value;
-      const box = document.getElementById('recommendationHBV');
-      const appSection = document.getElementById('appointmentSection');
-
+      const HBsAg = radioVal('HBsAg'), AntiHBs = radioVal('AntiHBs'), AntiHBc = radioVal('AntiHBc');
+      const box = $('#recommendationHBV');
+      const appSection = $('#appointmentSection');
       if (!HBsAg || !AntiHBs || !AntiHBc) return;
 
-      appSection.style.display = 'none';
+      const wasHidden = appSection.hidden;
+      appSection.hidden = true;
 
       if (HBsAg === 'Negative' && AntiHBs === 'Negative' && AntiHBc === 'Negative') {
-        box.innerHTML = `
-          <div class="result-card-warning">
-            <h5 class="fw-bold text-warning-emphasis mb-2"><i class="bi bi-shield-exclamation me-2"></i>แปลผล: ยังไม่เคยติดเชื้อ และยังไม่มีภูมิคุ้มกัน</h5>
-            <ul class="mb-0 small">
-              <li><strong>คำแนะนำ:</strong> ให้ฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (Recombivax HB หรือ Engerix-B ขนาด 40 mcg) เข้ากล้ามเนื้อ ครบ 4 เข็ม ที่ <strong>0, 1, 2 และ 6 เดือน</strong></li>
-              <li>กรุณากรอกข้อมูลด้านล่างเพื่อสร้างใบนัด PDF และส่งต่อให้ผู้ป่วย</li>
-            </ul>
-          </div>`;
-        appSection.style.display = 'block';
+        box.innerHTML = resCard('warn', 'shieldAlert', 'แปลผล: ยังไม่เคยติดเชื้อ และยังไม่มีภูมิคุ้มกัน', `
+          <ul>
+            <li><strong>คำแนะนำ:</strong> ให้ฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (Recombivax HB หรือ Engerix-B ขนาด 40 mcg) เข้ากล้ามเนื้อ ครบ 4 เข็ม ที่ <strong>0, 1, 2 และ 6 เดือน</strong></li>
+            <li>กรุณากรอกข้อมูลด้านล่างเพื่อสร้างใบนัด PDF และส่งต่อให้ผู้ป่วย</li>
+          </ul>`);
+        appSection.hidden = false;
+        if (wasHidden) replayUnfold(appSection);
       } else if (HBsAg === 'Negative' && AntiHBs === 'Positive' && AntiHBc === 'Positive') {
-        box.innerHTML = `
-          <div class="result-card-negative">
-            <h5 class="fw-bold text-success mb-2"><i class="bi bi-shield-fill-check me-2"></i>แปลผล: มีภูมิคุ้มกันจากการเคยติดเชื้อมาก่อน</h5>
-            <p class="mb-0 small"><strong>คำแนะนำ:</strong> ไม่ต้องฉีดวัคซีนเพิ่ม</p>
-          </div>`;
+        box.innerHTML = resCard('ok', 'shieldCheck', 'แปลผล: มีภูมิคุ้มกันจากการเคยติดเชื้อมาก่อน', `<p><strong>คำแนะนำ:</strong> ไม่ต้องฉีดวัคซีนเพิ่ม</p>`);
       } else if (HBsAg === 'Negative' && AntiHBs === 'Positive' && AntiHBc === 'Negative') {
-        box.innerHTML = `
-          <div class="result-card-negative">
-            <h5 class="fw-bold text-success mb-2"><i class="bi bi-shield-fill-check me-2"></i>แปลผล: มีภูมิคุ้มกันจากการฉีดวัคซีน</h5>
-            <p class="mb-0 small"><strong>คำแนะนำ:</strong> ตรวจติดตามระดับ Anti-HBs ประจำปี หากระดับ <strong>น้อยกว่า 10 mIU/ml</strong> ให้ฉีดวัคซีนกระตุ้น (Booster dose) 40 mcg</p>
-          </div>`;
+        box.innerHTML = resCard('ok', 'shieldCheck', 'แปลผล: มีภูมิคุ้มกันจากการฉีดวัคซีน', `<p><strong>คำแนะนำ:</strong> ตรวจติดตามระดับ Anti-HBs ประจำปี หากระดับ <strong>น้อยกว่า 10 mIU/ml</strong> ให้ฉีดวัคซีนกระตุ้น (Booster dose) 40 mcg</p>`);
       } else if (HBsAg === 'Positive' && AntiHBs === 'Negative' && AntiHBc === 'Positive') {
-        box.innerHTML = `
-          <div class="result-card-positive">
-            <h5 class="fw-bold text-danger mb-2"><i class="bi bi-radioactive me-2"></i>แปลผล: ติดเชื้อไวรัสตับอักเสบบี (HBsAg Positive)</h5>
-            <ul class="mb-0 small">
-              <li><strong>การแยกโซน/เครื่อง:</strong> แยกเครื่องไตเทียม อุปกรณ์ และอ่างล้างตัวกรองเฉพาะผู้ป่วย Hep B ออกจากผู้ป่วยทั่วไป</li>
-              <li><strong>การจัดการรอบฟอก:</strong> จัดรอบฟอกเลือดให้อยู่รอบท้ายสุด หรือตำแหน่งปลายน้ำ RO</li>
-              <li><strong>การป้องกันและฆ่าเชื้อ:</strong> สวม PPE เคร่งครัด ทำ Disinfection เครื่องทันทีหลัง Off HD และเช็ดภายนอกด้วย 0.5% Sodium Hypochlorite</li>
-              <li><strong>การเฝ้าระวัง:</strong> รายงานแพทย์ แจ้งผู้ป่วย และติดตามผล Anti-HBc ของผู้ป่วยในรอบเดียวกัน</li>
-            </ul>
-          </div>`;
+        box.innerHTML = resCard('bad', 'virus', 'แปลผล: ติดเชื้อไวรัสตับอักเสบบี (HBsAg Positive)', `
+          <ul>
+            <li><strong>การแยกโซน/เครื่อง:</strong> แยกเครื่องไตเทียม อุปกรณ์ และอ่างล้างตัวกรองเฉพาะผู้ป่วย Hep B ออกจากผู้ป่วยทั่วไป</li>
+            <li><strong>การจัดการรอบฟอก:</strong> จัดรอบฟอกเลือดให้อยู่รอบท้ายสุด หรือตำแหน่งปลายน้ำ RO</li>
+            <li><strong>การป้องกันและฆ่าเชื้อ:</strong> สวม PPE เคร่งครัด ทำ Disinfection เครื่องทันทีหลัง Off HD และเช็ดภายนอกด้วย 0.5% Sodium Hypochlorite</li>
+            <li><strong>การเฝ้าระวัง:</strong> รายงานแพทย์ แจ้งผู้ป่วย และติดตามผล Anti-HBc ของผู้ป่วยในรอบเดียวกัน</li>
+          </ul>`, true);
       } else if (HBsAg === 'Negative' && AntiHBs === 'Negative' && AntiHBc === 'Positive') {
-        box.innerHTML = `
-          <div class="result-card-warning">
-            <h5 class="fw-bold text-warning-emphasis mb-2"><i class="bi bi-info-circle-fill me-2"></i>แปลผล: Isolated Anti-HBc Positive (เคยติดเชื้อจนหาย รอภูมิขึ้น หรือเป็นพาหะแฝง)</h5>
-            <p class="mb-0 small"><strong>คำแนะนำ:</strong> รายงานแพทย์เพื่อพิจารณาส่งตรวจ HBV DNA หรือให้วัคซีนสูตรผู้ป่วยภูมิคุ้มกันบกพร่อง (Immunocompromised)</p>
-          </div>`;
+        box.innerHTML = resCard('warn', 'info', 'แปลผล: Isolated Anti-HBc Positive (เคยติดเชื้อจนหาย รอภูมิขึ้น หรือเป็นพาหะแฝง)', `<p><strong>คำแนะนำ:</strong> รายงานแพทย์เพื่อพิจารณาส่งตรวจ HBV DNA หรือให้วัคซีนสูตรผู้ป่วยภูมิคุ้มกันบกพร่อง (Immunocompromised)</p>`);
       } else {
-        box.innerHTML = `
-          <div class="result-card-warning">
-            <h5 class="fw-bold text-warning-emphasis mb-2"><i class="bi bi-question-circle-fill me-2"></i>แปลผล: รูปแบบผลเลือดไม่จำเพาะ</h5>
-            <p class="mb-0 small"><strong>คำแนะนำ:</strong> กรุณารายงานแพทย์เพื่อทบทวนผลตรวจซ้ำอีกครั้ง</p>
-          </div>`;
+        box.innerHTML = resCard('warn', 'info', 'แปลผล: รูปแบบผลเลือดไม่จำเพาะ', `<p><strong>คำแนะนำ:</strong> กรุณารายงานแพทย์เพื่อทบทวนผลตรวจซ้ำอีกครั้ง</p>`);
       }
     }
 
     function getAppointmentData() {
-      const patientName = $('#patientName').val().trim();
-      const firstDoseDate = $('#firstDoseDate').val();
-      const administeredBy = $('#administeredBy').val().trim();
-
-      if (!patientName || !firstDoseDate || !administeredBy) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'กรอกข้อมูลไม่ครบถ้วน',
-          text: 'กรุณาระบุชื่อผู้ป่วย วันที่ฉีดเข็มแรก และชื่อพยาบาลผู้ฉีด'
-        });
+      const patientName = $('#patientName').value.trim();
+      const firstDoseDate = $('#firstDoseDate').value;
+      const administeredBy = $('#administeredBy').value.trim();
+      const missing = [['patientName', patientName], ['firstDoseDate', firstDoseDate], ['administeredBy', administeredBy]].filter(([, v]) => !v).map(([id]) => id);
+      if (missing.length) {
+        missing.forEach(id => $('#' + id).classList.add('err'));
+        $('#' + missing[0]).focus();
+        toast('กรุณาระบุชื่อผู้ป่วย วันที่ฉีดเข็มแรก และชื่อพยาบาลผู้ฉีด', 'bad');
         return null;
       }
-
       return {
         id: Date.now().toString(),
-        appointmentDate: $('#appointmentDate').val(),
-        patientName: patientName,
-        firstDoseDate: firstDoseDate,
-        vaccineName: $('#vaccineName').val(),
-        vaccineDose: $('#vaccineDose').val(),
-        administration: $('#administration').val(),
-        administeredBy: administeredBy,
-        nextDose1Month: $('#nextDose1Month').val() || calculateNextDoseDate(firstDoseDate, 1),
-        nextDose2Months: $('#nextDose2Months').val() || calculateNextDoseDate(firstDoseDate, 2),
-        nextDose6Months: $('#nextDose6Months').val() || calculateNextDoseDate(firstDoseDate, 6),
-        resultHCV: document.querySelector('input[name="resultHCV"]:checked')?.value || "ไม่ได้ระบุ",
-        HBsAg: document.querySelector('input[name="HBsAg"]:checked')?.value || "Negative",
-        AntiHBs: document.querySelector('input[name="AntiHBs"]:checked')?.value || "Negative",
-        AntiHBc: document.querySelector('input[name="AntiHBc"]:checked')?.value || "Negative"
+        appointmentDate: $('#appointmentDate').value,
+        patientName,
+        firstDoseDate,
+        vaccineName: $('#vaccineName').value,
+        vaccineDose: $('#vaccineDose').value,
+        administration: $('#administration').value,
+        administeredBy,
+        nextDose1Month: $('#nextDose1Month').value || addMonthsISO(firstDoseDate, 1),
+        nextDose2Months: $('#nextDose2Months').value || addMonthsISO(firstDoseDate, 2),
+        nextDose6Months: $('#nextDose6Months').value || addMonthsISO(firstDoseDate, 6),
+        resultHCV: radioVal('resultHCV') || "ไม่ได้ระบุ",
+        HBsAg: radioVal('HBsAg') || "Negative",
+        AntiHBs: radioVal('AntiHBs') || "Negative",
+        AntiHBc: radioVal('AntiHBc') || "Negative"
       };
     }
 
-    // สร้างโครงสร้าง HTML ของใบนัดขนาด A4 แนวตั้ง ฟอนต์ TH Sarabun 16pt พอดีหน้า
-    function buildAppointmentHtml(data) {
-      return `
-        <div class="pdf-a4-portrait" id="printableAppointmentSheet">
-          <div class="doc-org">หน่วยไตเทียม กลุ่มการพยาบาล สถาบันบำราศนราดูร</div>
-          <div class="doc-title">ใบนัดหมายฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (Hepatitis B Vaccine)</div>
-
-          <div class="info-row">
-            <div><strong>ชื่อ-นามสกุลผู้ป่วย:</strong> ${data.patientName}</div>
-            <div><strong>วันที่ออกใบนัด:</strong> ${data.appointmentDate}</div>
-          </div>
-
-          <div class="lab-box">
-            <strong>ผลคัดกรองก่อนรับวัคซีน:</strong>&nbsp;&nbsp;
-            Anti-HCV: <strong>${data.resultHCV}</strong> &nbsp;|&nbsp;
-            HBsAg: <strong>${data.HBsAg}</strong> &nbsp;|&nbsp;
-            Anti-HBs: <strong>${data.AntiHBs}</strong> &nbsp;|&nbsp;
-            Anti-HBc: <strong>${data.AntiHBc}</strong>
-          </div>
-
-          <div style="font-weight: 700; margin-bottom: 4px;">ตารางกำหนดการฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (สูตร 0, 1, 2 และ 6 เดือน)</div>
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 19%;">เข็มที่ / ระยะเวลา</th>
-                <th style="width: 21%;">วันที่นัดฉีด</th>
-                <th style="width: 22%;">ชื่อวัคซีน / ขนาด</th>
-                <th style="width: 15%;">วิธีฉีด</th>
-                <th style="width: 23%;">ผู้ฉีด / หน่วยบริการ</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>เข็มที่ 1 (Day 0)</td>
-                <td style="font-weight: 700;">${formatThaiDate(data.firstDoseDate)}</td>
-                <td>${data.vaccineName}<br>(${data.vaccineDose} mcg)</td>
-                <td>${data.administration}</td>
-                <td>${data.administeredBy}</td>
-              </tr>
-              <tr>
-                <td>เข็มที่ 2 (1 เดือน)</td>
-                <td style="font-weight: 700; color: #00695c;">${formatThaiDate(data.nextDose1Month)}</td>
-                <td>${data.vaccineName}<br>(${data.vaccineDose} mcg)</td>
-                <td>${data.administration}</td>
-                <td>ลงชื่อ..................................<br><span style="font-size: 13pt; color: #475569;">(วันที่ ......../......../........)</span></td>
-              </tr>
-              <tr>
-                <td>เข็มที่ 3 (2 เดือน)</td>
-                <td style="font-weight: 700; color: #00695c;">${formatThaiDate(data.nextDose2Months)}</td>
-                <td>${data.vaccineName}<br>(${data.vaccineDose} mcg)</td>
-                <td>${data.administration}</td>
-                <td>ลงชื่อ..................................<br><span style="font-size: 13pt; color: #475569;">(วันที่ ......../......../........)</span></td>
-              </tr>
-              <tr>
-                <td>เข็มที่ 4 (6 เดือน)</td>
-                <td style="font-weight: 700; color: #00695c;">${formatThaiDate(data.nextDose6Months)}</td>
-                <td>${data.vaccineName}<br>(${data.vaccineDose} mcg)</td>
-                <td>${data.administration}</td>
-                <td>ลงชื่อ..................................<br><span style="font-size: 13pt; color: #475569;">(วันที่ ......../......../........)</span></td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="note-section">
-            <strong>คำแนะนำสำหรับผู้ป่วยและหน่วยบริการ:</strong><br>
-            1. กรุณานำใบนัดฉบับนี้แสดงต่อเจ้าหน้าที่ทุกครั้งเมื่อเข้ารับการฉีดวัคซีนเข็มถัดไป (สามารถเข้ารับบริการฉีดต่อเนื่องได้ที่สถานพยาบาลใกล้บ้านตามวันที่กำหนด)<br>
-            2. ควรตรวจติดตามระดับภูมิคุ้มกัน (Anti-HBs) หลังฉีดวัคซีนครบ 4 เข็มแล้วประมาณ 1–2 เดือน (ระดับภูมิคุ้มกันที่ป้องกันโรคได้คือ &ge; 10 mIU/ml)
-          </div>
-
-          <div class="sign-section">
-            <div class="sign-box">
-              ลงชื่อ .................................................... พยาบาลผู้ออกใบนัด<br>
-              ( ${data.administeredBy} )<br>
-              หน่วยไตเทียม สถาบันบำราศนราดูร
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // สร้างไฟล์ File Object (.pdf) ขนาด A4 แนวตั้ง พอดี 1 หน้ากระดาษ
-    async function createPdfFileObject(data) {
-      const target = document.getElementById('hiddenPdfRenderTarget');
-      target.innerHTML = buildAppointmentHtml(data);
-      const element = target.querySelector('#printableAppointmentSheet');
-      const fileName = `ใบนัดวัคซีนHBV_${data.patientName}.pdf`;
-
-      const opt = {
-        margin: [12, 12, 12, 12], // ขอบกระดาษ 12 mm รอบด้าน
-        filename: fileName,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          windowWidth: 720
-        },
-        jsPDF: {
-          unit: 'mm',
-          format: 'a4',
-          orientation: 'portrait' // ตั้งหน้ากระดาษแนวตั้ง
-        }
-      };
-
-      const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
-      return new File([pdfBlob], fileName, { type: 'application/pdf' });
-    }
-
-    // สั่งดาวน์โหลดไฟล์ PDF ลงเครื่อง
-    async function triggerDownloadPdf(data) {
-      Swal.fire({ title: 'กำลังสร้างไฟล์ PDF ขนาด A4...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    // ---------- PDF: สร้าง / แสดงตัวอย่าง / ดาวน์โหลด / แชร์ ----------
+    async function openPdf(data) {
+      $$('#toasts .toast').forEach(t => t.remove());
+      const loading = openModal(`<div class="ld">
+          <svg class="emblem" viewBox="0 0 100 100" aria-hidden="true"><g class="ring"><circle cx="50" cy="50" r="47" fill="none" stroke="url(#gFill)" stroke-width="2" stroke-dasharray="40 260" stroke-linecap="round"/></g><use href="#emblem"/></svg>
+          <p>CREATING PDF</p><h3>กำลังสร้างใบนัด PDF</h3></div>`, 'sm', { glow: false });
+      loading.dataset.busy = '1';
       try {
-        const file = await createPdfFileObject(data);
-        const url = URL.createObjectURL(file);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = file.name;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-
-        Swal.fire({
-          icon: 'success',
-          title: 'ดาวน์โหลดไฟล์ PDF สำเร็จ!',
-          text: 'ตรวจสอบไฟล์ได้ที่โฟลเดอร์ "ดาวน์โหลด" (Downloads) ในเครื่องของคุณ',
-          timer: 2500,
-          showConfirmButton: false
-        });
+        const result = await AppointmentPdf.create(data);
+        if (current && current.previewUrl) URL.revokeObjectURL(current.previewUrl);
+        current = { data, file: result.file, previewUrl: URL.createObjectURL(result.previewBlob) };
+        delete loading.dataset.busy;
+        closeModal(loading);
+        showPdfModal();
       } catch (err) {
-        Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถสร้างไฟล์ PDF ได้: ' + err.message, 'error');
+        console.error(err);
+        delete loading.dataset.busy;
+        closeModal(loading);
+        toast('สร้างไฟล์ไม่สำเร็จ: ' + err.message, 'bad');
       }
     }
 
-    // สั่งแชร์ไฟล์ PDF ส่งต่อให้คนอื่น
-    async function triggerSharePdf(data, cachedFile = null) {
+    function showPdfModal() {
+      const canShare = canShareFile(current.file) && !isLineInApp;
+      const kb = Math.max(1, Math.round(current.file.size / 1024));
+      const notes = [];
+      if (isLineInApp) notes.push(`<div class="note">${icon('alert')}<span>ขณะนี้เปิดผ่านแอป LINE ซึ่งไม่รองรับการบันทึกหรือแชร์ไฟล์ <a href="#" data-external>กดที่นี่เพื่อเปิดในเบราว์เซอร์</a> แล้วสร้างใบนัดอีกครั้ง</span></div>`);
+      else if (!canShare) notes.push(`<div class="note">${icon('info')}<span>อุปกรณ์นี้ไม่รองรับการแชร์ไฟล์โดยตรง กด "ดาวน์โหลด PDF" แล้วส่งไฟล์จากเครื่องเข้า LINE ได้ทันที</span></div>`);
+      const w = openModal(`
+        <button class="icon-btn m-close" type="button" data-close aria-label="ปิด">${icon('close')}</button>
+        <div class="m-head"><div class="deco">Appointment · PDF</div><h3>ใบนัด PDF พร้อมส่งต่อ</h3><div class="m-meta" id="pdfMeta">A4 แนวตั้ง • 1 หน้า • ${kb} KB</div></div>
+        ${divider(true)}
+        <div class="m-body">${notes.join('')}<div class="pdf-stage"><img class="pdf-paper" id="pdfPreviewImg" src="${current.previewUrl}" alt="ตัวอย่างใบนัดฉีดวัคซีน"></div></div>
+        <div class="m-foot">
+          <button class="btn btn-navy" type="button" data-act="download">${icon('download')}ดาวน์โหลด PDF</button>
+          ${canShare ? `<button class="btn btn-gold" type="button" data-act="share">${icon('share')}แชร์ส่งต่อ</button>` : ''}
+        </div>`);
+      w.id = 'pdfModal';
+      w.addEventListener('click', e => {
+        const a = e.target.closest('[data-act]');
+        if (a) { a.dataset.act === 'share' ? sharePdf() : downloadPdf(); return; }
+        if (e.target.closest('[data-external]')) {
+          e.preventDefault();
+          const url = new URL(window.location.href);
+          url.searchParams.set('openExternalBrowser', '1');
+          window.location.href = url.toString();
+        }
+      });
+    }
+
+    function canShareFile(file) {
+      try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] })); }
+      catch (e) { return false; }
+    }
+
+    function downloadPdf() {
+      if (!current) return;
+      const url = URL.createObjectURL(current.file);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = current.file.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      toast('ดาวน์โหลดไฟล์ PDF แล้ว');
+    }
+
+    async function sharePdf() {
+      if (!current) return;
+      const file = current.file;
+      if (!canShareFile(file)) { downloadPdf(); return; }
       try {
-        let file = cachedFile;
-        if (!file) {
-          Swal.fire({ title: 'กำลังเตรียมไฟล์ PDF สำหรับแชร์...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-          file = await createPdfFileObject(data);
-          Swal.close();
-        }
-
-        const shareText = `ใบนัดฉีดวัคซีนไวรัสตับอักเสบบี (หน่วยไตเทียม สถาบันบำราศนราดูร)\nผู้ป่วย: ${data.patientName}\nวัคซีน: ${data.vaccineName} ${data.vaccineDose} mcg\n- เข็มที่ 1: ${formatThaiDate(data.firstDoseDate)}\n- เข็มที่ 2: ${formatThaiDate(data.nextDose1Month)}\n- เข็มที่ 3: ${formatThaiDate(data.nextDose2Months)}\n- เข็มที่ 4: ${formatThaiDate(data.nextDose6Months)}`;
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: file.name,
-            text: shareText,
-            files: [file]
-          });
-        } else {
-          const url = URL.createObjectURL(file);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = file.name;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-
-          Swal.fire({
-            icon: 'info',
-            title: 'บันทึกไฟล์ PDF ลงเครื่องแล้ว',
-            html: 'เบราว์เซอร์นี้จำกัดการส่งไฟล์ตรง ระบบได้<strong>ดาวน์โหลดไฟล์ PDF ลงเครื่อง</strong>ให้แล้ว สามารถกดส่งไฟล์จากเครื่องเข้าแชท LINE ได้ทันที หรือคัดลอกข้อความด้านล่างนี้ส่งแทนได้ครับ',
-            input: 'textarea',
-            inputValue: shareText,
-            confirmButtonText: 'คัดลอกข้อความ'
-          }).then((res) => {
-            if (res.isConfirmed) {
-              navigator.clipboard.writeText(shareText);
-            }
-          });
-        }
+        // ไฟล์สร้างไว้แล้ว จึงเรียกหน้าต่างแชร์ได้ทันทีที่กดปุ่ม (รองรับ iPhone/Android)
+        await navigator.share({ files: [file], title: 'ใบนัดฉีดวัคซีนไวรัสตับอักเสบบี' });
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          Swal.fire('แจ้งเตือน', 'ไม่สามารถเปิดหน้าต่างแชร์ได้ กรุณากดปุ่ม "โหลดไฟล์ PDF" แล้วส่งไฟล์ต่อจากในเครื่องครับ', 'info');
-        }
+        if (err && err.name === 'AbortError') return;
+        downloadPdf();
+        toast('อุปกรณ์ไม่อนุญาตให้แชร์โดยตรง ระบบดาวน์โหลดไฟล์ให้แทนแล้ว ส่งไฟล์จากโฟลเดอร์ดาวน์โหลดเข้า LINE ได้เลย', 'info');
       }
     }
 
-    function formatThaiDate(isoDate) {
-      if (!isoDate) return "-";
-      const [y, m, d] = isoDate.split('-');
-      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-      return `${parseInt(d)} ${months[parseInt(m) - 1]} ${parseInt(y) + 543}`;
+    // ---------- บันทึกในเครื่อง ----------
+    function loadRecords() {
+      try {
+        const list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+        return Array.isArray(list) ? list.map((r, i) => (r.id ? r : { ...r, id: `old-${i}` })) : [];
+      } catch (e) { return []; }
+    }
+
+    function storeRecords(list) {
+      try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list)); }
+      catch (e) { toast('บันทึกในเครื่องไม่สำเร็จ (พื้นที่เต็มหรือโหมดส่วนตัว)', 'bad'); }
     }
 
     function saveToLocalStorage(data) {
-      let list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
-      list = list.filter(item => !(item.patientName === data.patientName && item.firstDoseDate === data.firstDoseDate));
+      const list = loadRecords().filter(item => !(item.patientName === data.patientName && item.firstDoseDate === data.firstDoseDate));
       list.unshift(data);
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+      storeRecords(list);
       renderLocalHistory();
     }
 
     function renderLocalHistory() {
-      const list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
-      $('#localCountBadge').text(list.length);
+      const list = loadRecords();
+      $('#localCountBadge').textContent = list.length;
+      $('#btnClearLocalHistory').hidden = list.length === 0;
       const container = $('#localHistoryList');
 
       if (list.length === 0) {
-        container.html(`
-          <div class="text-center py-4 text-muted">
-            <i class="bi bi-folder2-open fs-1 d-block mb-2 opacity-50"></i>
-            ยังไม่มีประวัติใบนัดที่บันทึกในเครื่องนี้
-          </div>`);
+        container.innerHTML = `<div class="empty">${icon('folder')}ยังไม่มีใบนัดที่บันทึกในเครื่องนี้</div>`;
         return;
       }
 
-      container.html(list.map((item, idx) => `
-        <div class="history-item">
-          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-            <div>
-              <h6 class="fw-bold text-primary mb-1"><i class="bi bi-person-circle me-1"></i> ${item.patientName}</h6>
-              <div class="small text-muted">
-                <span class="badge bg-success-subtle text-success border border-success-subtle me-1">${item.vaccineName} ${item.vaccineDose} mcg</span>
-                เข็มที่ 1: <strong>${formatThaiDate(item.firstDoseDate)}</strong>
-              </div>
-              <div class="small text-secondary mt-1">
-                นัดถัดไป: <strong>${formatThaiDate(item.nextDose1Month)}</strong> | <strong>${formatThaiDate(item.nextDose2Months)}</strong> | <strong>${formatThaiDate(item.nextDose6Months)}</strong>
-              </div>
-            </div>
-            <div class="d-flex gap-2">
-              <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="openHistoryAction(${idx}, 'preview')">
-                <i class="bi bi-eye"></i> ดูใบนัด
-              </button>
-              <button class="btn btn-sm btn-navy rounded-pill" onclick="openHistoryAction(${idx}, 'download')">
-                <i class="bi bi-download"></i> โหลด PDF
-              </button>
-              <button class="btn btn-sm btn-success rounded-pill" onclick="openHistoryAction(${idx}, 'share')">
-                <i class="bi bi-share"></i> ส่งต่อ
-              </button>
-              <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteHistoryItem(${idx})" title="ลบรายการนี้">
-                <i class="bi bi-trash"></i>
-              </button>
-            </div>
+      container.innerHTML = list.map(item => `
+        <div class="ticket frame tilt unfold">
+          <div class="tk-name">${icon('user')}${esc(item.patientName)}</div>
+          <div class="tk-meta">${esc(item.vaccineName)} ${esc(item.vaccineDose)} mcg • ออกใบนัด ${esc(item.appointmentDate)}</div>
+          <div class="dose-chips">
+            <span class="dchip"><b>I</b>${esc(formatThaiDate(item.firstDoseDate))}</span>
+            <span class="dchip"><b>II</b>${esc(formatThaiDate(item.nextDose1Month))}</span>
+            <span class="dchip"><b>III</b>${esc(formatThaiDate(item.nextDose2Months))}</span>
+            <span class="dchip"><b>IV</b>${esc(formatThaiDate(item.nextDose6Months))}</span>
           </div>
-        </div>
-      `).join(''));
-    }
-
-    function deleteHistoryItem(index) {
-      let list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
-      list.splice(index, 1);
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
-      renderLocalHistory();
-    }
-
-    async function openHistoryAction(index, mode) {
-      const list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
-      const item = list[index];
-      if (!item) return;
-
-      activeAppointmentData = item;
-
-      if (mode === 'preview') {
-        $('#previewModalBody').html(buildAppointmentHtml(item));
-        preGeneratedPdfFile = await createPdfFileObject(item);
-        new bootstrap.Modal(document.getElementById('pdfPreviewModal')).show();
-      } else if (mode === 'download') {
-        await triggerDownloadPdf(item);
-      } else if (mode === 'share') {
-        await triggerSharePdf(item);
-      }
+          <div class="tk-actions">
+            <button class="btn btn-gold btn-sm" type="button" data-action="open" data-id="${esc(item.id)}">${icon('pdf')}เปิดใบนัด</button>
+            <button class="icon-btn del" type="button" data-action="delete" data-id="${esc(item.id)}" title="ลบรายการนี้" aria-label="ลบรายการนี้">${icon('trash')}</button>
+          </div>
+        </div>`).join('');
+      hydrate(container);
+      observeUnfold(container);
     }
   </script>
 </body>
