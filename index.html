@@ -9,7 +9,7 @@
   <!-- Google Fonts: Prompt & Sarabun -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
   <!-- Bootstrap 5 CSS & Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -181,37 +181,99 @@
       margin-bottom: 12px;
     }
 
-    /* สไตล์สำหรับเอกสารใบนัดที่จะแปลงเป็น PDF */
-    .pdf-paper {
-      font-family: 'Sarabun', sans-serif;
-      background: #ffffff;
-      color: #000000;
-      padding: 24px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      width: 100%;
-      max-width: 780px;
+    /* =========================================================================
+       สไตล์เอกสาร PDF: ฟอนต์ TH Sarabun ขนาด 16pt หน้ากระดาษ A4 แนวตั้ง พอดีหน้า
+       ========================================================================= */
+    .pdf-a4-portrait {
+      font-family: 'Sarabun', sans-serif !important;
+      font-size: 16pt !important;
+      line-height: 1.45 !important;
+      color: #000000 !important;
+      background: #ffffff !important;
+      width: 680px; /* สัดส่วนความกว้างพอดีหน้ากระดาษ A4 แนวตั้งเมื่อแปลงเป็น PDF */
+      max-width: 100%;
       margin: 0 auto;
+      padding: 28px 32px;
+      box-sizing: border-box;
     }
 
-    .pdf-paper table {
+    .pdf-a4-portrait .doc-org {
+      font-size: 16pt;
+      font-weight: 700;
+      text-align: center;
+      color: #0f2942;
+      margin-bottom: 2px;
+    }
+
+    .pdf-a4-portrait .doc-title {
+      font-size: 18pt;
+      font-weight: 700;
+      text-align: center;
+      color: #00695c;
+      border-bottom: 1.5px solid #00897b;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pdf-a4-portrait .info-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      font-size: 16pt;
+      margin-bottom: 8px;
+    }
+
+    .pdf-a4-portrait .lab-box {
+      border: 1px solid #64748b;
+      background-color: #f8fafc;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 15pt;
+      margin-top: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pdf-a4-portrait table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 12px;
-      margin-bottom: 12px;
-      font-size: 14px;
+      margin-top: 10px;
+      margin-bottom: 18px;
+      font-size: 15pt;
     }
 
-    .pdf-paper th, .pdf-paper td {
-      border: 1px solid #334155;
+    .pdf-a4-portrait th,
+    .pdf-a4-portrait td {
+      border: 1px solid #1e293b;
       padding: 8px 6px;
       text-align: center;
+      vertical-align: middle;
     }
 
-    .pdf-paper th {
+    .pdf-a4-portrait th {
       background-color: #e0f2f1;
-      color: #0f2942;
+      color: #000000;
       font-weight: 700;
+    }
+
+    .pdf-a4-portrait .note-section {
+      font-size: 15pt;
+      line-height: 1.45;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background-color: #f8fafc;
+      border-left: 4px solid #00897b;
+    }
+
+    .pdf-a4-portrait .sign-section {
+      margin-top: 32px;
+      display: flex;
+      justify-content: flex-end;
+      font-size: 16pt;
+    }
+
+    .pdf-a4-portrait .sign-box {
+      text-align: center;
+      min-width: 240px;
     }
   </style>
 </head>
@@ -220,7 +282,7 @@
 
   <!-- Header -->
   <div class="app-header text-center">
-    <div class="container" style="max-width: 720px;">
+    <div class="container" style="max-width: 740px;">
       <span class="badge-unit mb-2 d-inline-block">
         <i class="bi bi-hospital me-1"></i> หน่วยไตเทียม สถาบันบำราศนราดูร
       </span>
@@ -233,7 +295,7 @@
     </div>
   </div>
 
-  <div class="container" style="max-width: 720px;">
+  <div class="container" style="max-width: 740px;">
 
     <!-- Navigation Tabs -->
     <ul class="nav nav-pills nav-fill bg-white p-2 rounded-4 shadow-sm mb-4" id="mainTab" role="tablist">
@@ -409,7 +471,7 @@
                 </div>
                 <div class="col-6 col-md-3">
                   <button type="button" class="btn btn-outline-primary w-100 rounded-4 py-2 fw-semibold" id="btnPreviewPdf">
-                    <i class="bi bi-eye-fill d-block fs-5"></i> ดูใบนัด / PDF
+                    <i class="bi bi-eye-fill d-block fs-5"></i> ดูใบนัด A4
                   </button>
                 </div>
                 <div class="col-6 col-md-3">
@@ -448,15 +510,15 @@
     </div>
   </div>
 
-  <!-- Modal แสดงตัวอย่างใบนัด (แสดงผลได้ทั้งมือถือและคอมพิวเตอร์ 100%) -->
+  <!-- Modal แสดงตัวอย่างใบนัดขนาด A4 แนวตั้ง -->
   <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content rounded-4 border-0 shadow">
         <div class="modal-header bg-dark text-white rounded-top-4">
-          <h5 class="modal-title"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>ตัวอย่างใบนัดฉีดวัคซีน</h5>
+          <h5 class="modal-title"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>ตัวอย่างใบนัด (A4 แนวตั้ง • TH Sarabun 16)</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body bg-secondary-subtle p-3" id="previewModalBody">
+        <div class="modal-body bg-secondary-subtle p-3 overflow-auto" id="previewModalBody">
           <!-- เนื้อหาใบนัดจะถูกแทรกตรงนี้ -->
         </div>
         <div class="modal-footer bg-light rounded-bottom-4 d-flex justify-content-between flex-wrap gap-2">
@@ -474,8 +536,8 @@
     </div>
   </div>
 
-  <!-- พื้นที่ซ่อนสำหรับเรนเดอร์ HTML เป็น PDF -->
-  <div style="position: fixed; left: -9999px; top: 0;">
+  <!-- พื้นที่ซ่อนสำหรับเรนเดอร์ HTML เป็น PDF (กำหนดความกว้างคงที่ 680px เพื่อให้ขนาดตัวอักษร Sarabun 16pt พอดีหน้า A4 แนวตั้ง) -->
+  <div style="position: fixed; left: -9999px; top: 0; width: 720px;">
     <div id="hiddenPdfRenderTarget"></div>
   </div>
 
@@ -483,11 +545,10 @@
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <!-- ใช้ html2pdf.bundle.min.js ซึ่งรองรับภาษาไทยจากหน้าเว็บโดยตรง ไม่ค้าง -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <script>
-    const LOCAL_STORAGE_KEY = "bamras_hbv_local_records_v2";
+    const LOCAL_STORAGE_KEY = "bamras_hbv_local_records_v3";
     let activeAppointmentData = null;
     let preGeneratedPdfFile = null;
 
@@ -528,7 +589,7 @@
         });
       });
 
-      // 2. ดูตัวอย่างใบนัด (แสดงบนหน้าจอได้ชัวร์ 100% ทั้งมือถือและคอม)
+      // 2. ดูตัวอย่างใบนัด
       $('#btnPreviewPdf').on('click', async function () {
         const data = getAppointmentData();
         if (!data) return;
@@ -537,12 +598,11 @@
         activeAppointmentData = data;
         $('#previewModalBody').html(buildAppointmentHtml(data));
 
-        // เตรียมไฟล์ PDF ไว้ล่วงหน้าเพื่อให้ปุ่มแชร์ใน Modal กดแล้วเด้งทันที
         preGeneratedPdfFile = await createPdfFileObject(data);
         new bootstrap.Modal(document.getElementById('pdfPreviewModal')).show();
       });
 
-      // 3. โหลดไฟล์ PDF ลงเครื่อง
+      // 3. โหลดไฟล์ PDF
       $('#btnDownloadPdf').on('click', async function () {
         const data = getAppointmentData();
         if (!data) return;
@@ -711,78 +771,87 @@
       };
     }
 
-    // สร้างโครงสร้าง HTML ของใบนัด
+    // สร้างโครงสร้าง HTML ของใบนัดขนาด A4 แนวตั้ง ฟอนต์ TH Sarabun 16pt พอดีหน้า
     function buildAppointmentHtml(data) {
       return `
-        <div class="pdf-paper" id="printableAppointmentSheet">
-          <div style="text-align: center; border-bottom: 2px solid #00897b; padding-bottom: 10px; margin-bottom: 14px;">
-            <div style="font-size: 15px; font-weight: 700; color: #00695c;">หน่วยไตเทียม สถาบันบำราศนราดูร</div>
-            <div style="font-size: 20px; font-weight: 700; color: #0f2942; margin-top: 2px;">ใบนัดหมายฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (Hepatitis B Vaccine)</div>
-          </div>
+        <div class="pdf-a4-portrait" id="printableAppointmentSheet">
+          <div class="doc-org">หน่วยไตเทียม กลุ่มการพยาบาล สถาบันบำราศนราดูร</div>
+          <div class="doc-title">ใบนัดหมายฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (Hepatitis B Vaccine)</div>
 
-          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; font-size: 15px; margin-bottom: 8px;">
+          <div class="info-row">
             <div><strong>ชื่อ-นามสกุลผู้ป่วย:</strong> ${data.patientName}</div>
             <div><strong>วันที่ออกใบนัด:</strong> ${data.appointmentDate}</div>
           </div>
 
-          <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px;">
-            <strong>ผลคัดกรองก่อนรับวัคซีน:</strong>
-            Anti-HCV: <span style="color: #0f2942; font-weight: 700;">${data.resultHCV}</span> &nbsp;|&nbsp;
-            HBsAg: <span style="color: #0f2942; font-weight: 700;">${data.HBsAg}</span> &nbsp;|&nbsp;
-            Anti-HBs: <span style="color: #0f2942; font-weight: 700;">${data.AntiHBs}</span> &nbsp;|&nbsp;
-            Anti-HBc: <span style="color: #0f2942; font-weight: 700;">${data.AntiHBc}</span>
+          <div class="lab-box">
+            <strong>ผลคัดกรองก่อนรับวัคซีน:</strong>&nbsp;&nbsp;
+            Anti-HCV: <strong>${data.resultHCV}</strong> &nbsp;|&nbsp;
+            HBsAg: <strong>${data.HBsAg}</strong> &nbsp;|&nbsp;
+            Anti-HBs: <strong>${data.AntiHBs}</strong> &nbsp;|&nbsp;
+            Anti-HBc: <strong>${data.AntiHBc}</strong>
           </div>
 
+          <div style="font-weight: 700; margin-bottom: 4px;">ตารางกำหนดการฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (สูตร 0, 1, 2 และ 6 เดือน)</div>
           <table>
             <thead>
               <tr>
-                <th style="width: 18%;">เข็มที่ / ระยะเวลา</th>
-                <th style="width: 22%;">วันที่นัดฉีด</th>
+                <th style="width: 19%;">เข็มที่ / ระยะเวลา</th>
+                <th style="width: 21%;">วันที่นัดฉีด</th>
                 <th style="width: 22%;">ชื่อวัคซีน / ขนาด</th>
-                <th style="width: 16%;">วิธีฉีด</th>
-                <th style="width: 22%;">ผู้ฉีด / หน่วยบริการ</th>
+                <th style="width: 15%;">วิธีฉีด</th>
+                <th style="width: 23%;">ผู้ฉีด / หน่วยบริการ</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>เข็มที่ 1 (Day 0)</td>
                 <td style="font-weight: 700;">${formatThaiDate(data.firstDoseDate)}</td>
-                <td>${data.vaccineName} (${data.vaccineDose} mcg)</td>
+                <td>${data.vaccineName}<br>(${data.vaccineDose} mcg)</td>
                 <td>${data.administration}</td>
                 <td>${data.administeredBy}</td>
               </tr>
               <tr>
                 <td>เข็มที่ 2 (1 เดือน)</td>
                 <td style="font-weight: 700; color: #00695c;">${formatThaiDate(data.nextDose1Month)}</td>
-                <td>${data.vaccineName} (${data.vaccineDose} mcg)</td>
+                <td>${data.vaccineName}<br>(${data.vaccineDose} mcg)</td>
                 <td>${data.administration}</td>
-                <td>ลงชื่อ...................................</td>
+                <td>ลงชื่อ..................................<br><span style="font-size: 13pt; color: #475569;">(วันที่ ......../......../........)</span></td>
               </tr>
               <tr>
                 <td>เข็มที่ 3 (2 เดือน)</td>
                 <td style="font-weight: 700; color: #00695c;">${formatThaiDate(data.nextDose2Months)}</td>
-                <td>${data.vaccineName} (${data.vaccineDose} mcg)</td>
+                <td>${data.vaccineName}<br>(${data.vaccineDose} mcg)</td>
                 <td>${data.administration}</td>
-                <td>ลงชื่อ...................................</td>
+                <td>ลงชื่อ..................................<br><span style="font-size: 13pt; color: #475569;">(วันที่ ......../......../........)</span></td>
               </tr>
               <tr>
                 <td>เข็มที่ 4 (6 เดือน)</td>
                 <td style="font-weight: 700; color: #00695c;">${formatThaiDate(data.nextDose6Months)}</td>
-                <td>${data.vaccineName} (${data.vaccineDose} mcg)</td>
+                <td>${data.vaccineName}<br>(${data.vaccineDose} mcg)</td>
                 <td>${data.administration}</td>
-                <td>ลงชื่อ...................................</td>
+                <td>ลงชื่อ..................................<br><span style="font-size: 13pt; color: #475569;">(วันที่ ......../......../........)</span></td>
               </tr>
             </tbody>
           </table>
 
-          <div style="font-size: 13px; color: #334155; margin-top: 10px;">
-            <strong>คำแนะนำ:</strong> กรุณานำใบนัดฉบับนี้แสดงต่อเจ้าหน้าที่ทุกครั้งเมื่อเข้ารับการฉีดวัคซีนเข็มถัดไป และตรวจระดับภูมิคุ้มกัน (Anti-HBs) หลังฉีดครบ 1-2 เดือน
+          <div class="note-section">
+            <strong>คำแนะนำสำหรับผู้ป่วยและหน่วยบริการ:</strong><br>
+            1. กรุณานำใบนัดฉบับนี้แสดงต่อเจ้าหน้าที่ทุกครั้งเมื่อเข้ารับการฉีดวัคซีนเข็มถัดไป (สามารถเข้ารับบริการฉีดต่อเนื่องได้ที่สถานพยาบาลใกล้บ้านตามวันที่กำหนด)<br>
+            2. ควรตรวจติดตามระดับภูมิคุ้มกัน (Anti-HBs) หลังฉีดวัคซีนครบ 4 เข็มแล้วประมาณ 1–2 เดือน (ระดับภูมิคุ้มกันที่ป้องกันโรคได้คือ &ge; 10 mIU/ml)
+          </div>
+
+          <div class="sign-section">
+            <div class="sign-box">
+              ลงชื่อ .................................................... พยาบาลผู้ออกใบนัด<br>
+              ( ${data.administeredBy} )<br>
+              หน่วยไตเทียม สถาบันบำราศนราดูร
+            </div>
           </div>
         </div>
       `;
     }
 
-    // สร้างไฟล์ File Object (.pdf) จาก HTML ด้วย html2pdf.js
+    // สร้างไฟล์ File Object (.pdf) ขนาด A4 แนวตั้ง พอดี 1 หน้ากระดาษ
     async function createPdfFileObject(data) {
       const target = document.getElementById('hiddenPdfRenderTarget');
       target.innerHTML = buildAppointmentHtml(data);
@@ -790,11 +859,19 @@
       const fileName = `ใบนัดวัคซีนHBV_${data.patientName}.pdf`;
 
       const opt = {
-        margin: 10,
+        margin: [12, 12, 12, 12], // ขอบกระดาษ 12 mm รอบด้าน
         filename: fileName,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' }
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          windowWidth: 720
+        },
+        jsPDF: {
+          unit: 'mm',
+          format: 'a4',
+          orientation: 'portrait' // ตั้งหน้ากระดาษแนวตั้ง
+        }
       };
 
       const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
@@ -803,7 +880,7 @@
 
     // สั่งดาวน์โหลดไฟล์ PDF ลงเครื่อง
     async function triggerDownloadPdf(data) {
-      Swal.fire({ title: 'กำลังสร้างไฟล์ PDF...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: 'กำลังสร้างไฟล์ PDF ขนาด A4...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const file = await createPdfFileObject(data);
         const url = URL.createObjectURL(file);
@@ -839,7 +916,6 @@
 
         const shareText = `ใบนัดฉีดวัคซีนไวรัสตับอักเสบบี (หน่วยไตเทียม สถาบันบำราศนราดูร)\nผู้ป่วย: ${data.patientName}\nวัคซีน: ${data.vaccineName} ${data.vaccineDose} mcg\n- เข็มที่ 1: ${formatThaiDate(data.firstDoseDate)}\n- เข็มที่ 2: ${formatThaiDate(data.nextDose1Month)}\n- เข็มที่ 3: ${formatThaiDate(data.nextDose2Months)}\n- เข็มที่ 4: ${formatThaiDate(data.nextDose6Months)}`;
 
-        // ตรวจสอบว่าอุปกรณ์รองรับการแชร์ไฟล์ PDF หรือไม่
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             title: file.name,
@@ -847,7 +923,6 @@
             files: [file]
           });
         } else {
-          // กรณีเปิดผ่านเบราว์เซอร์ที่ไม่รองรับการส่งไฟล์โดยตรง (เช่น LINE Browser บางรุ่น หรือ PC)
           const url = URL.createObjectURL(file);
           const a = document.createElement('a');
           a.href = url;
