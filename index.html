@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบแปลผล Hepatitis & ใบนัดวัคซีน | หน่วยไตเทียม</title>
+
+  <!-- Google Fonts: Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS & Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+  <!-- SweetAlert2 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+  <style>
+    :root {
+      --mint-primary: #00897b;
+      --mint-light: #e0f2f1;
+      --navy-dark: #0f2942;
+      --navy-accent: #1e3a8a;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: linear-gradient(135deg, #e0f2f1 0%, #e8f4f8 50%, #f0fdfa 100%);
+      color: var(--navy-dark);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* Header Banner */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, #00695c 100%);
+      color: #ffffff;
+      border-radius: 0 0 28px 28px;
+      padding: 24px 16px;
+      box-shadow: 0 8px 24px rgba(15, 41, 66, 0.15);
+      margin-bottom: 24px;
+    }
+
+    .badge-unit {
+      background-color: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+    }
+
+    /* Custom Cards */
+    .custom-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(0, 137, 123, 0.15);
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(0, 105, 92, 0.07);
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-weight: 600;
+      color: var(--navy-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--mint-light);
+    }
+
+    .section-title i {
+      color: var(--mint-primary);
+      font-size: 1.35rem;
+    }
+
+    /* Radio Button Pills */
+    .test-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .btn-check + .btn-outline-danger,
+    .btn-check + .btn-outline-success {
+      border-radius: 12px;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-width: 2px;
+    }
+
+    /* Recommendation Alert Boxes */
+    .result-card-positive {
+      background-color: #fff5f5;
+      border-left: 6px solid #e53e3e;
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 16px;
+      box-shadow: 0 4px 12px rgba(229, 62, 62, 0.08);
+    }
+
+    .result-card-negative {
+      background-color: #f0fdfa;
+      border-left: 6px solid #00897b;
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 16px;
+      box-shadow: 0 4px 12px rgba(0, 137, 123, 0.08);
+    }
+
+    .result-card-warning {
+      background-color: #fffbeb;
+      border-left: 6px solid #d97706;
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 16px;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08);
+    }
+
+    /* Form Controls */
+    .form-control, .form-select {
+      border-radius: 12px;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.98rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--mint-primary);
+      box-shadow: 0 0 0 0.25rem rgba(0, 137, 123, 0.18);
+    }
+
+    .form-control[readonly] {
+      background-color: #f1f5f9;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    /* Action Buttons */
+    .btn-mint {
+      background: linear-gradient(135deg, #00897b 0%, #00695c 100%);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 600;
+      box-shadow: 0 6px 15px rgba(0, 137, 123, 0.25);
+      transition: all 0.2s;
+    }
+
+    .btn-mint:hover {
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .btn-navy {
+      background: linear-gradient(135deg, #0f2942 0%, #1e3a8a 100%);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 600;
+      box-shadow: 0 6px 15px rgba(15, 41, 66, 0.2);
+      transition: all 0.2s;
+    }
+
+    .btn-navy:hover {
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .btn-share {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 600;
+      box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25);
+      transition: all 0.2s;
+    }
+
+    .btn-share:hover {
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    /* Local History Item */
+    .history-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+
+    .history-item:hover {
+      border-color: var(--mint-primary);
+      box-shadow: 0 6px 16px rgba(0, 137, 123, 0.1);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <div class="app-header text-center">
+    <div class="container" style="max-width: 720px;">
+      <span class="badge-unit mb-2 d-inline-block">
+        <i class="bi bi-hospital me-1"></i> หน่วยไตเทียม สถาบันบำราศนราดูร
+      </span>
+      <h3 class="fw-bold mb-1 mt-1">
+        <i class="bi bi-shield-plus me-1"></i> ระบบแปลผล Hepatitis & ใบนัดวัคซีน
+      </h3>
+      <p class="mb-0 small opacity-75">
+        <i class="bi bi-lock-fill me-1"></i> บันทึกข้อมูลส่วนตัวเฉพาะในสมาร์ทโฟนเครื่องนี้ (Offline Ready)
+      </p>
+    </div>
+  </div>
+
+  <div class="container" style="max-width: 720px;">
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-pills nav-fill bg-white p-2 rounded-4 shadow-sm mb-4" id="mainTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active rounded-3 fw-semibold" id="screening-tab" data-bs-toggle="pill" data-bs-target="#screening-pane" type="button" role="tab">
+          <i class="bi bi-clipboard2-pulse me-1"></i> แปลผล & ออกใบนัด
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-3 fw-semibold" id="history-tab" data-bs-toggle="pill" data-bs-target="#history-pane" type="button" role="tab">
+          <i class="bi bi-phone me-1"></i> ใบนัดในเครื่องนี้ <span class="badge bg-success rounded-pill ms-1" id="localCountBadge">0</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="mainTabContent">
+
+      <!-- TAB 1: แปลผลและออกใบนัด -->
+      <div class="tab-pane fade show active" id="screening-pane" role="tabpanel">
+
+        <!-- Card 1: Anti-HCV -->
+        <div class="custom-card">
+          <div class="section-title">
+            <i class="bi bi-droplet-half"></i>
+            <span>1. ผลการทดสอบ Anti-HCV (ไวรัสตับอักเสบซี)</span>
+          </div>
+
+          <div class="test-box d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0">
+            <span class="fw-semibold text-secondary"><i class="bi bi-virus me-1"></i> ผลตรวจ Anti-HCV:</span>
+            <div class="d-flex gap-2">
+              <input type="radio" class="btn-check" name="resultHCV" id="positiveHCV" value="Positive" autocomplete="off">
+              <label class="btn btn-outline-danger" for="positiveHCV">
+                <i class="bi bi-plus-circle me-1"></i> Positive
+              </label>
+
+              <input type="radio" class="btn-check" name="resultHCV" id="negativeHCV" value="Negative" autocomplete="off">
+              <label class="btn btn-outline-success" for="negativeHCV">
+                <i class="bi bi-dash-circle me-1"></i> Negative
+              </label>
+            </div>
+          </div>
+
+          <div id="recommendationHCV"></div>
+        </div>
+
+        <!-- Card 2: Hepatitis B -->
+        <div class="custom-card">
+          <div class="section-title">
+            <i class="bi bi-shield-check"></i>
+            <span>2. ผลการทดสอบ Hepatitis B (ไวรัสตับอักเสบบี)</span>
+          </div>
+
+          <!-- HBsAg -->
+          <div class="test-box d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <span class="fw-bold text-primary d-block">HBsAg</span>
+              <small class="text-muted">แอนติเจนผิวของเชื้อไวรัสตับอักเสบบี</small>
+            </div>
+            <div class="d-flex gap-2">
+              <input type="radio" class="btn-check" name="HBsAg" id="positiveHBsAg" value="Positive" autocomplete="off">
+              <label class="btn btn-outline-danger" for="positiveHBsAg"><i class="bi bi-plus-circle me-1"></i> Positive</label>
+
+              <input type="radio" class="btn-check" name="HBsAg" id="negativeHBsAg" value="Negative" autocomplete="off">
+              <label class="btn btn-outline-success" for="negativeHBsAg"><i class="bi bi-dash-circle me-1"></i> Negative</label>
+            </div>
+          </div>
+
+          <!-- Anti-HBs -->
+          <div class="test-box d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <span class="fw-bold text-primary d-block">Anti-HBs</span>
+              <small class="text-muted">ภูมิคุ้มกันต่อเชื้อไวรัสตับอักเสบบี</small>
+            </div>
+            <div class="d-flex gap-2">
+              <input type="radio" class="btn-check" name="AntiHBs" id="positiveAntiHBs" value="Positive" autocomplete="off">
+              <label class="btn btn-outline-danger" for="positiveAntiHBs"><i class="bi bi-plus-circle me-1"></i> Positive</label>
+
+              <input type="radio" class="btn-check" name="AntiHBs" id="negativeAntiHBs" value="Negative" autocomplete="off">
+              <label class="btn btn-outline-success" for="negativeAntiHBs"><i class="bi bi-dash-circle me-1"></i> Negative</label>
+            </div>
+          </div>
+
+          <!-- Anti-HBc -->
+          <div class="test-box d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0">
+            <div>
+              <span class="fw-bold text-primary d-block">Anti-HBc</span>
+              <small class="text-muted">ภูมิคุ้มกันต่อแกนกลางไวรัสตับอักเสบบี</small>
+            </div>
+            <div class="d-flex gap-2">
+              <input type="radio" class="btn-check" name="AntiHBc" id="positiveAntiHBc" value="Positive" autocomplete="off">
+              <label class="btn btn-outline-danger" for="positiveAntiHBc"><i class="bi bi-plus-circle me-1"></i> Positive</label>
+
+              <input type="radio" class="btn-check" name="AntiHBc" id="negativeAntiHBc" value="Negative" autocomplete="off">
+              <label class="btn btn-outline-success" for="negativeAntiHBc"><i class="bi bi-dash-circle me-1"></i> Negative</label>
+            </div>
+          </div>
+
+          <div id="recommendationHBV"></div>
+        </div>
+
+        <!-- Card 3: ฟอร์มนัดหมายฉีดวัคซีน (แสดงอัตโนมัติเมื่อต้องฉีดวัคซีน) -->
+        <div id="appointmentSection" style="display: none;">
+          <div class="custom-card">
+            <div class="section-title">
+              <i class="bi bi-calendar2-check"></i>
+              <span>3. ออกใบนัดหมายฉีดวัคซีนป้องกันไวรัสตับอักเสบบี</span>
+            </div>
+
+            <form id="appointmentForm">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label fw-medium"><i class="bi bi-calendar-event me-1 text-success"></i> วันที่ออกใบนัด</label>
+                  <input type="text" class="form-control" id="appointmentDate" readonly>
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label fw-medium"><i class="bi bi-person-vcard me-1 text-success"></i> ชื่อ-นามสกุลผู้ป่วย <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="patientName" placeholder="ระบุคำนำหน้า ชื่อ-นามสกุล" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label fw-medium"><i class="bi bi-capsule me-1 text-success"></i> ชื่อวัคซีน</label>
+                  <select class="form-select" id="vaccineName">
+                    <option value="Recombivax HB">Recombivax HB</option>
+                    <option value="Engerix-B">Engerix-B</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label fw-medium"><i class="bi bi-eyedropper me-1 text-success"></i> ขนาดยา (mcg)</label>
+                  <input type="number" class="form-control" id="vaccineDose" value="40">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label fw-medium"><i class="bi bi-bandaid me-1 text-success"></i> วิธีบริหารยา</label>
+                  <select class="form-select" id="administration">
+                    <option value="เข้ากล้ามเนื้อ (IM)">เข้ากล้ามเนื้อ (IM)</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label fw-medium"><i class="bi bi-calendar-plus me-1 text-primary"></i> วันที่ฉีดเข็มที่ 1 (Day 0) <span class="text-danger">*</span></label>
+                  <input type="date" class="form-control" id="firstDoseDate" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-medium"><i class="bi bi-person-badge me-1 text-primary"></i> ชื่อพยาบาลผู้ฉีด/ผู้นัด <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="administeredBy" placeholder="ระบุชื่อพยาบาล" required>
+                </div>
+
+                <!-- ตารางนัดอัตโนมัติ -->
+                <div class="col-12">
+                  <div class="p-3 rounded-4" style="background-color: #f0fdfa; border: 1px dashed #00897b;">
+                    <div class="fw-semibold text-success mb-2">
+                      <i class="bi bi-clock-history me-1"></i> ตารางนัดฉีดต่อเนื่องอัตโนมัติ (0, 1, 2, 6 เดือน)
+                    </div>
+                    <div class="row g-2">
+                      <div class="col-md-4">
+                        <label class="form-label small text-muted mb-1">เข็มที่ 2 (ครบ 1 เดือน)</label>
+                        <input type="date" class="form-control form-control-sm" id="nextDose1Month">
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label small text-muted mb-1">เข็มที่ 3 (ครบ 2 เดือน)</label>
+                        <input type="date" class="form-control form-control-sm" id="nextDose2Months">
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label small text-muted mb-1">เข็มที่ 4 (ครบ 6 เดือน)</label>
+                        <input type="date" class="form-control form-control-sm" id="nextDose6Months">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ปุ่มจัดการ PDF และบันทึกในเครื่อง (4 ปุ่ม) -->
+              <div class="row g-2 mt-4">
+                <div class="col-6 col-md-3">
+                  <button type="button" class="btn btn-mint w-100 py-2" id="btnSaveLocal">
+                    <i class="bi bi-phone-fill d-block fs-5"></i> บันทึกในเครื่อง
+                  </button>
+                </div>
+                <div class="col-6 col-md-3">
+                  <button type="button" class="btn btn-outline-primary w-100 rounded-4 py-2 fw-semibold" id="btnPreviewPdf">
+                    <i class="bi bi-eye-fill d-block fs-5"></i> ดูตัวอย่าง PDF
+                  </button>
+                </div>
+                <div class="col-6 col-md-3">
+                  <button type="button" class="btn btn-navy w-100 py-2" id="btnDownloadPdf">
+                    <i class="bi bi-file-earmark-arrow-down-fill d-block fs-5"></i> โหลดไฟล์ PDF
+                  </button>
+                </div>
+                <div class="col-6 col-md-3">
+                  <button type="button" class="btn btn-share w-100 py-2" id="btnSharePdf">
+                    <i class="bi bi-share-fill d-block fs-5"></i> แชร์ส่งต่อ
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: ประวัติใบนัดที่บันทึกในสมาร์ทโฟน -->
+      <div class="tab-pane fade" id="history-pane" role="tabpanel">
+        <div class="custom-card">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div class="section-title mb-0 border-0 pb-0">
+              <i class="bi bi-phone-vibrate"></i>
+              <span>ประวัติใบนัดที่เก็บในเครื่องนี้</span>
+            </div>
+            <button class="btn btn-sm btn-outline-danger rounded-pill" id="btnClearLocalHistory">
+              <i class="bi bi-trash3 me-1"></i> ล้างทั้งหมด
+            </button>
+          </div>
+          <div class="alert alert-light border rounded-4 small text-muted mb-3">
+            <i class="bi bi-shield-lock-fill text-success me-1"></i>
+            ข้อมูลทั้งหมดถูกจัดเก็บไว้เฉพาะในสมาร์ทโฟนเครื่องนี้ ไม่มีการส่งขึ้นอินเทอร์เน็ต สามารถกดเปิดดูหรือแชร์ไฟล์ PDF ส่งต่อให้ผู้ป่วยหรือหน่วยบริการอื่นได้ตลอดเวลา
+          </div>
+          <div id="localHistoryList"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal แสดงตัวอย่าง PDF บนหน้าจอ -->
+  <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header bg-dark text-white rounded-top-4">
+          <h5 class="modal-title"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>ตัวอย่างใบนัดฉีดวัคซีน (PDF)</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0" style="height: 70vh;">
+          <iframe id="pdfPreviewFrame" style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+        <div class="modal-footer bg-light rounded-bottom-4">
+          <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">ปิดหน้าต่าง</button>
+          <button type="button" class="btn btn-navy rounded-pill" id="modalDownloadBtn"><i class="bi bi-download me-1"></i> โหลดไฟล์ PDF</button>
+          <button type="button" class="btn btn-share rounded-pill" id="modalShareBtn"><i class="bi bi-share-fill me-1"></i> แชร์ส่งต่อ PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- pdfMake -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+  <script>
+    // ตั้งค่าฟอนต์ภาษาไทยสำหรับ pdfMake
+    pdfMake.fonts = {
+      THSarabun: {
+        normal: 'https://allaboutitappscript.github.io/fontpdf/Sarabun-Regular.ttf',
+        bold: 'https://allaboutitappscript.github.io/fontpdf/Sarabun-ExtraBold.ttf'
+      }
+    };
+
+    const LOCAL_STORAGE_KEY = "bamras_hbv_local_records_v1";
+
+    $(document).ready(function () {
+      // ตั้งค่าวันที่ปัจจุบัน
+      const todayThai = new Date().toLocaleDateString('th-TH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      $('#appointmentDate').val(todayThai);
+
+      // โหลดประวัติในเครื่อง
+      renderLocalHistory();
+
+      // ตรวจจับการเปลี่ยนผลตรวจ
+      $('input[name="resultHCV"]').on('change', showRecommendationHCV);
+      $('input[name="HBsAg"], input[name="AntiHBs"], input[name="AntiHBc"]').on('change', showRecommendationHBV);
+
+      // คำนวณวันนัดเข็มถัดไปอัตโนมัติเมื่อเลือกเข็มแรก
+      $('#firstDoseDate').on('change', function () {
+        const firstDose = $(this).val();
+        if (firstDose) {
+          $('#nextDose1Month').val(calculateNextDoseDate(firstDose, 1));
+          $('#nextDose2Months').val(calculateNextDoseDate(firstDose, 2));
+          $('#nextDose6Months').val(calculateNextDoseDate(firstDose, 6));
+        }
+      });
+
+      // 1. ปุ่มบันทึกลงเครื่อง (localStorage)
+      $('#btnSaveLocal').on('click', function () {
+        const data = getAppointmentData();
+        if (!data) return;
+
+        saveToLocalStorage(data);
+        Swal.fire({
+          icon: 'success',
+          title: 'บันทึกในเครื่องเรียบร้อย!',
+          text: 'สามารถเปิดดูหรือแชร์ PDF ย้อนหลังได้ในแท็บ "ใบนัดในเครื่องนี้"',
+          timer: 2000,
+          showConfirmButton: false
+        });
+      });
+
+      // 2. ปุ่มดูตัวอย่าง PDF ในเครื่อง
+      $('#btnPreviewPdf').on('click', async function () {
+        const data = getAppointmentData();
+        if (!data) return;
+
+        saveToLocalStorage(data); // บันทึกให้อัตโนมัติด้วย
+        Swal.fire({ title: 'กำลังสร้างเอกสาร PDF...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+        try {
+          const blob = await generatePDFBlob(data);
+          const blobUrl = URL.createObjectURL(blob);
+          $('#pdfPreviewFrame').attr('src', blobUrl);
+          Swal.close();
+          new bootstrap.Modal(document.getElementById('pdfPreviewModal')).show();
+        } catch (err) {
+          Swal.fire('ผิดพลาด', 'ไม่สามารถสร้างไฟล์ PDF ได้: ' + err.message, 'error');
+        }
+      });
+
+      // 3. ปุ่มดาวน์โหลด PDF ลงเครื่อง
+      $('#btnDownloadPdf, #modalDownloadBtn').on('click', async function () {
+        const data = getAppointmentData();
+        if (!data) return;
+
+        try {
+          saveToLocalStorage(data);
+          const blob = await generatePDFBlob(data);
+          downloadBlob(blob, `ใบนัดวัคซีนHBV_${data.patientName}.pdf`);
+          Swal.fire({
+            icon: 'success',
+            title: 'ดาวน์โหลดไฟล์ PDF สำเร็จ!',
+            text: 'บันทึกไฟล์ลงในเครื่องและเก็บในประวัติเรียบร้อยแล้ว',
+            timer: 2000,
+            showConfirmButton: false
+          });
+        } catch (err) {
+          Swal.fire('ผิดพลาด', err.message, 'error');
+        }
+      });
+
+      // 4. ปุ่มแชร์ไฟล์ PDF ส่งต่อให้คนอื่น (LINE / แอปแชท)
+      $('#btnSharePdf, #modalShareBtn').on('click', async function () {
+        const data = getAppointmentData();
+        if (!data) return;
+
+        try {
+          saveToLocalStorage(data);
+          const blob = await generatePDFBlob(data);
+          const fileName = `ใบนัดวัคซีนHBV_${data.patientName}.pdf`;
+          await sharePdfFile(blob, fileName, data);
+        } catch (err) {
+          Swal.fire('ผิดพลาด', err.message, 'error');
+        }
+      });
+
+      // ปุ่มล้างประวัติทั้งหมดในเครื่อง
+      $('#btnClearLocalHistory').on('click', function () {
+        Swal.fire({
+          title: 'ยืนยันการล้างประวัติ?',
+          text: 'ข้อมูลใบนัดที่เก็บในเครื่องนี้จะถูกลบทั้งหมด',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#d33',
+          confirmButtonText: 'ลบทั้งหมด',
+          cancelButtonText: 'ยกเลิก'
+        }).then((res) => {
+          if (res.isConfirmed) {
+            localStorage.removeItem(LOCAL_STORAGE_KEY);
+            renderLocalHistory();
+          }
+        });
+      });
+    });
+
+    // คำนวณวันที่บวกเดือน
+    function calculateNextDoseDate(startDate, monthsToAdd) {
+      const date = new Date(startDate);
+      date.setMonth(date.getMonth() + monthsToAdd);
+      return date.toISOString().split('T')[0];
+    }
+
+    // แปลผล Anti-HCV
+    function showRecommendationHCV() {
+      const result = document.querySelector('input[name="resultHCV"]:checked')?.value;
+      const box = document.getElementById('recommendationHCV');
+      if (result === 'Negative') {
+        box.innerHTML = `
+          <div class="result-card-negative">
+            <h5 class="fw-bold text-success mb-2"><i class="bi bi-check-circle-fill me-2"></i>แปลผล: ไม่พบการติดเชื้อไวรัสตับอักเสบซี (Anti-HCV Negative)</h5>
+            <ul class="mb-0 small">
+              <li>ควรติดตามค่าการทำงานของตับ (ALT) ทุก 1 เดือน</li>
+              <li>ตรวจคัดกรอง Anti-HCV ซ้ำทุก 6 เดือน ตามมาตรฐานหน่วยไตเทียม</li>
+            </ul>
+          </div>`;
+      } else if (result === 'Positive') {
+        box.innerHTML = `
+          <div class="result-card-positive">
+            <h5 class="fw-bold text-danger mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>แปลผล: ตรวจพบภูมิคุ้มกันไวรัสตับอักเสบซี (Anti-HCV Positive)</h5>
+            <p class="small mb-2"><strong>หมายเหตุ:</strong> ต้องส่งตรวจยืนยัน HCV RNA / NAT เพื่อแยกภาวะ "กำลังติดเชื้อ" หรือ "เคยติดเชื้อและหายแล้ว"</p>
+            <ul class="mb-0 small">
+              <li><strong>1. รายงานแพทย์:</strong> ส่งตรวจยืนยัน HCV RNA ทันที</li>
+              <li><strong>2. การจัดการเครื่องและรอบฟอก:</strong> จัดกลุ่มผู้ป่วย แยกเครื่องฟอกเลือด และจัดรอบฟอกท้ายวัน</li>
+              <li><strong>3. การฆ่าเชื้อ:</strong> ทำความสะอาดพื้นผิวภายนอกเครื่องด้วย 0.5% Sodium Hypochlorite ทันทีหลัง Off HD และสวม PPE เคร่งครัด</li>
+            </ul>
+          </div>`;
+      }
+    }
+
+    // แปลผล HBV
+    function showRecommendationHBV() {
+      const HBsAg = document.querySelector('input[name="HBsAg"]:checked')?.value;
+      const AntiHBs = document.querySelector('input[name="AntiHBs"]:checked')?.value;
+      const AntiHBc = document.querySelector('input[name="AntiHBc"]:checked')?.value;
+      const box = document.getElementById('recommendationHBV');
+      const appSection = document.getElementById('appointmentSection');
+
+      if (!HBsAg || !AntiHBs || !AntiHBc) return;
+
+      appSection.style.display = 'none';
+
+      if (HBsAg === 'Negative' && AntiHBs === 'Negative' && AntiHBc === 'Negative') {
+        box.innerHTML = `
+          <div class="result-card-warning">
+            <h5 class="fw-bold text-warning-emphasis mb-2"><i class="bi bi-shield-exclamation me-2"></i>แปลผล: ยังไม่เคยติดเชื้อ และยังไม่มีภูมิคุ้มกัน</h5>
+            <ul class="mb-0 small">
+              <li><strong>คำแนะนำ:</strong> ให้ฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (Recombivax HB หรือ Engerix-B ขนาด 40 mcg) เข้ากล้ามเนื้อ ครบ 4 เข็ม ที่ <strong>0, 1, 2 และ 6 เดือน</strong></li>
+              <li>กรุณากรอกข้อมูลด้านล่างเพื่อสร้างใบนัด PDF และส่งต่อให้ผู้ป่วย</li>
+            </ul>
+          </div>`;
+        appSection.style.display = 'block';
+      } else if (HBsAg === 'Negative' && AntiHBs === 'Positive' && AntiHBc === 'Positive') {
+        box.innerHTML = `
+          <div class="result-card-negative">
+            <h5 class="fw-bold text-success mb-2"><i class="bi bi-shield-fill-check me-2"></i>แปลผล: มีภูมิคุ้มกันจากการเคยติดเชื้อมาก่อน</h5>
+            <p class="mb-0 small"><strong>คำแนะนำ:</strong> ไม่ต้องฉีดวัคซีนเพิ่ม</p>
+          </div>`;
+      } else if (HBsAg === 'Negative' && AntiHBs === 'Positive' && AntiHBc === 'Negative') {
+        box.innerHTML = `
+          <div class="result-card-negative">
+            <h5 class="fw-bold text-success mb-2"><i class="bi bi-shield-fill-check me-2"></i>แปลผล: มีภูมิคุ้มกันจากการฉีดวัคซีน</h5>
+            <p class="mb-0 small"><strong>คำแนะนำ:</strong> ตรวจติดตามระดับ Anti-HBs ประจำปี หากระดับ <strong>น้อยกว่า 10 mIU/ml</strong> ให้ฉีดวัคซีนกระตุ้น (Booster dose) 40 mcg</p>
+          </div>`;
+      } else if (HBsAg === 'Positive' && AntiHBs === 'Negative' && AntiHBc === 'Positive') {
+        box.innerHTML = `
+          <div class="result-card-positive">
+            <h5 class="fw-bold text-danger mb-2"><i class="bi bi-radioactive me-2"></i>แปลผล: ติดเชื้อไวรัสตับอักเสบบี (HBsAg Positive)</h5>
+            <ul class="mb-0 small">
+              <li><strong>การแยกโซน/เครื่อง:</strong> แยกเครื่องไตเทียม อุปกรณ์ และอ่างล้างตัวกรองเฉพาะผู้ป่วย Hep B ออกจากผู้ป่วยทั่วไป</li>
+              <li><strong>การจัดการรอบฟอก:</strong> จัดรอบฟอกเลือดให้อยู่รอบท้ายสุด หรือตำแหน่งปลายน้ำ RO</li>
+              <li><strong>การป้องกันและฆ่าเชื้อ:</strong> สวม PPE เคร่งครัด ทำ Disinfection เครื่องทันทีหลัง Off HD และเช็ดภายนอกด้วย 0.5% Sodium Hypochlorite</li>
+              <li><strong>การเฝ้าระวัง:</strong> รายงานแพทย์ แจ้งผู้ป่วย และติดตามผล Anti-HBc ของผู้ป่วยในรอบเดียวกัน</li>
+            </ul>
+          </div>`;
+      } else if (HBsAg === 'Negative' && AntiHBs === 'Negative' && AntiHBc === 'Positive') {
+        box.innerHTML = `
+          <div class="result-card-warning">
+            <h5 class="fw-bold text-warning-emphasis mb-2"><i class="bi bi-info-circle-fill me-2"></i>แปลผล: Isolated Anti-HBc Positive (เคยติดเชื้อจนหาย รอภูมิขึ้น หรือเป็นพาหะแฝง)</h5>
+            <p class="mb-0 small"><strong>คำแนะนำ:</strong> รายงานแพทย์เพื่อพิจารณาส่งตรวจ HBV DNA หรือให้วัคซีนสูตรผู้ป่วยภูมิคุ้มกันบกพร่อง (Immunocompromised)</p>
+          </div>`;
+      } else {
+        box.innerHTML = `
+          <div class="result-card-warning">
+            <h5 class="fw-bold text-warning-emphasis mb-2"><i class="bi bi-question-circle-fill me-2"></i>แปลผล: รูปแบบผลเลือดไม่จำเพาะ</h5>
+            <p class="mb-0 small"><strong>คำแนะนำ:</strong> กรุณารายงานแพทย์เพื่อทบทวนผลตรวจซ้ำอีกครั้ง</p>
+          </div>`;
+      }
+    }
+
+    // ดึงข้อมูลจากฟอร์ม
+    function getAppointmentData() {
+      const patientName = $('#patientName').val().trim();
+      const firstDoseDate = $('#firstDoseDate').val();
+      const administeredBy = $('#administeredBy').val().trim();
+
+      if (!patientName || !firstDoseDate || !administeredBy) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'กรอกข้อมูลไม่ครบถ้วน',
+          text: 'กรุณาระบุชื่อผู้ป่วย วันที่ฉีดเข็มแรก และชื่อพยาบาลผู้ฉีด'
+        });
+        return null;
+      }
+
+      return {
+        id: Date.now().toString(),
+        appointmentDate: $('#appointmentDate').val(),
+        patientName: patientName,
+        firstDoseDate: firstDoseDate,
+        vaccineName: $('#vaccineName').val(),
+        vaccineDose: $('#vaccineDose').val(),
+        administration: $('#administration').val(),
+        administeredBy: administeredBy,
+        nextDose1Month: $('#nextDose1Month').val() || calculateNextDoseDate(firstDoseDate, 1),
+        nextDose2Months: $('#nextDose2Months').val() || calculateNextDoseDate(firstDoseDate, 2),
+        nextDose6Months: $('#nextDose6Months').val() || calculateNextDoseDate(firstDoseDate, 6),
+        resultHCV: document.querySelector('input[name="resultHCV"]:checked')?.value || "ไม่ได้ระบุ",
+        HBsAg: document.querySelector('input[name="HBsAg"]:checked')?.value || "Negative",
+        AntiHBs: document.querySelector('input[name="AntiHBs"]:checked')?.value || "Negative",
+        AntiHBc: document.querySelector('input[name="AntiHBc"]:checked')?.value || "Negative"
+      };
+    }
+
+    // สร้างไฟล์ PDF ด้วย pdfMake
+    function generatePDFBlob(data) {
+      return new Promise((resolve, reject) => {
+        try {
+          const docDefinition = {
+            pageSize: 'A5',
+            pageOrientation: 'landscape',
+            pageMargins: [25, 25, 25, 25],
+            content: [
+              {
+                text: 'หน่วยไตเทียม สถาบันบำราศนราดูร',
+                fontSize: 12,
+                bold: true,
+                color: '#00695c',
+                alignment: 'center'
+              },
+              {
+                text: 'ใบนัดหมายฉีดวัคซีนป้องกันไวรัสตับอักเสบบี (Hepatitis B Vaccine)',
+                fontSize: 16,
+                bold: true,
+                color: '#0f2942',
+                alignment: 'center',
+                margin: [0, 2, 0, 10]
+              },
+              {
+                columns: [
+                  { text: `ชื่อ-นามสกุลผู้ป่วย: ${data.patientName}`, fontSize: 13, bold: true },
+                  { text: `วันที่ออกใบนัด: ${data.appointmentDate}`, fontSize: 12, alignment: 'right' }
+                ],
+                margin: [0, 0, 0, 6]
+              },
+              {
+                text: `ผลคัดกรองก่อนรับวัคซีน:  Anti-HCV: ${data.resultHCV}   |   HBsAg: ${data.HBsAg}   |   Anti-HBs: ${data.AntiHBs}   |   Anti-HBc: ${data.AntiHBc}`,
+                fontSize: 11,
+                color: '#334155',
+                margin: [0, 0, 0, 10]
+              },
+              {
+                table: {
+                  headerRows: 1,
+                  widths: ['18%', '22%', '20%', '15%', '25%'],
+                  body: [
+                    [
+                      { text: 'เข็มที่ / ระยะเวลา', bold: true, fillColor: '#e0f2f1', alignment: 'center' },
+                      { text: 'วันที่นัดฉีด', bold: true, fillColor: '#e0f2f1', alignment: 'center' },
+                      { text: 'ชื่อวัคซีน / ขนาด', bold: true, fillColor: '#e0f2f1', alignment: 'center' },
+                      { text: 'วิธีฉีด', bold: true, fillColor: '#e0f2f1', alignment: 'center' },
+                      { text: 'ผู้ฉีด / หน่วยบริการ', bold: true, fillColor: '#e0f2f1', alignment: 'center' }
+                    ],
+                    [
+                      { text: 'เข็มที่ 1 (Day 0)', alignment: 'center' },
+                      { text: formatThaiDate(data.firstDoseDate), alignment: 'center', bold: true },
+                      { text: `${data.vaccineName} (${data.vaccineDose} mcg)`, alignment: 'center' },
+                      { text: data.administration, alignment: 'center' },
+                      { text: data.administeredBy, alignment: 'center' }
+                    ],
+                    [
+                      { text: 'เข็มที่ 2 (1 เดือน)', alignment: 'center' },
+                      { text: formatThaiDate(data.nextDose1Month), alignment: 'center', bold: true, color: '#00695c' },
+                      { text: `${data.vaccineName} (${data.vaccineDose} mcg)`, alignment: 'center' },
+                      { text: data.administration, alignment: 'center' },
+                      { text: 'ลงชื่อ....................................', alignment: 'center' }
+                    ],
+                    [
+                      { text: 'เข็มที่ 3 (2 เดือน)', alignment: 'center' },
+                      { text: formatThaiDate(data.nextDose2Months), alignment: 'center', bold: true, color: '#00695c' },
+                      { text: `${data.vaccineName} (${data.vaccineDose} mcg)`, alignment: 'center' },
+                      { text: data.administration, alignment: 'center' },
+                      { text: 'ลงชื่อ....................................', alignment: 'center' }
+                    ],
+                    [
+                      { text: 'เข็มที่ 4 (6 เดือน)', alignment: 'center' },
+                      { text: formatThaiDate(data.nextDose6Months), alignment: 'center', bold: true, color: '#00695c' },
+                      { text: `${data.vaccineName} (${data.vaccineDose} mcg)`, alignment: 'center' },
+                      { text: data.administration, alignment: 'center' },
+                      { text: 'ลงชื่อ....................................', alignment: 'center' }
+                    ]
+                  ]
+                },
+                fontSize: 11,
+                margin: [0, 0, 0, 10]
+              },
+              {
+                text: 'คำแนะนำ: กรุณานำใบนัดฉบับนี้แสดงต่อเจ้าหน้าที่ทุกครั้งเมื่อเข้ารับการฉีดวัคซีนเข็มถัดไป และตรวจระดับภูมิคุ้มกัน (Anti-HBs) หลังฉีดครบ 1-2 เดือน',
+                fontSize: 10,
+                italics: true,
+                color: '#475569'
+              }
+            ],
+            defaultStyle: {
+              font: 'THSarabun'
+            }
+          };
+
+          pdfMake.createPdf(docDefinition).getBlob(blob => resolve(blob));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    // แปลงวันที่ YYYY-MM-DD เป็นรูปแบบไทยอ่านง่าย
+    function formatThaiDate(isoDate) {
+      if (!isoDate) return "-";
+      const [y, m, d] = isoDate.split('-');
+      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      return `${parseInt(d)} ${months[parseInt(m) - 1]} ${parseInt(y) + 543}`;
+    }
+
+    // ดาวน์โหลด Blob ลงเครื่อง
+    function downloadBlob(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // แชร์ไฟล์ PDF ผ่าน Web Share API (ส่งเข้า LINE / แอปแชทบนมือถือ)
+    async function sharePdfFile(blob, fileName, data) {
+      const file = new File([blob], fileName, { type: 'application/pdf' });
+      const shareText = `ใบนัดฉีดวัคซีนไวรัสตับอักเสบบี\nผู้ป่วย: ${data.patientName}\nเข็มที่ 1: ${formatThaiDate(data.firstDoseDate)}\nเข็มที่ 2: ${formatThaiDate(data.nextDose1Month)}\nเข็มที่ 3: ${formatThaiDate(data.nextDose2Months)}\nเข็มที่ 4: ${formatThaiDate(data.nextDose6Months)}`;
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: fileName,
+            text: shareText,
+            files: [file]
+          });
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            downloadBlob(blob, fileName);
+          }
+        }
+      } else {
+        downloadBlob(blob, fileName);
+        Swal.fire({
+          icon: 'info',
+          title: 'ดาวน์โหลดไฟล์ PDF เรียบร้อย',
+          text: 'เบราว์เซอร์นี้ไม่รองรับการแชร์ไฟล์ตรงๆ ระบบได้บันทึกไฟล์ PDF ลงเครื่องให้คุณแล้ว สามารถส่งไฟล์ต่อทาง LINE ได้ทันทีครับ'
+        });
+      }
+    }
+
+    // บันทึกประวัติลง LocalStorage ของสมาร์ทโฟน
+    function saveToLocalStorage(data) {
+      let list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+      list = list.filter(item => !(item.patientName === data.patientName && item.firstDoseDate === data.firstDoseDate));
+      list.unshift(data);
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+      renderLocalHistory();
+    }
+
+    // แสดงรายการประวัติในสมาร์ทโฟน
+    function renderLocalHistory() {
+      const list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+      $('#localCountBadge').text(list.length);
+      const container = $('#localHistoryList');
+
+      if (list.length === 0) {
+        container.html(`
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-folder2-open fs-1 d-block mb-2 opacity-50"></i>
+            ยังไม่มีประวัติใบนัดที่บันทึกในเครื่องนี้
+          </div>`);
+        return;
+      }
+
+      container.html(list.map((item, idx) => `
+        <div class="history-item">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+              <h6 class="fw-bold text-primary mb-1"><i class="bi bi-person-circle me-1"></i> ${item.patientName}</h6>
+              <div class="small text-muted">
+                <span class="badge bg-success-subtle text-success border border-success-subtle me-1">${item.vaccineName} ${item.vaccineDose} mcg</span>
+                เข็มที่ 1: <strong>${formatThaiDate(item.firstDoseDate)}</strong>
+              </div>
+              <div class="small text-secondary mt-1">
+                นัดถัดไป: <strong>${formatThaiDate(item.nextDose1Month)}</strong> | <strong>${formatThaiDate(item.nextDose2Months)}</strong> | <strong>${formatThaiDate(item.nextDose6Months)}</strong>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="openHistoryPdf(${idx}, 'preview')">
+                <i class="bi bi-eye"></i> ดู PDF
+              </button>
+              <button class="btn btn-sm btn-navy rounded-pill" onclick="openHistoryPdf(${idx}, 'download')">
+                <i class="bi bi-download"></i> โหลด
+              </button>
+              <button class="btn btn-sm btn-success rounded-pill" onclick="openHistoryPdf(${idx}, 'share')">
+                <i class="bi bi-share"></i> ส่งต่อ
+              </button>
+              <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteHistoryItem(${idx})" title="ลบรายการนี้">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join(''));
+    }
+
+    // ลบรายการเฉพาะแถวในเครื่อง
+    function deleteHistoryItem(index) {
+      let list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+      list.splice(index, 1);
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+      renderLocalHistory();
+    }
+
+    // เปิดดู โหลด หรือแชร์ PDF จากประวัติในเครื่อง
+    async function openHistoryPdf(index, mode) {
+      const list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+      const item = list[index];
+      if (!item) return;
+
+      const blob = await generatePDFBlob(item);
+      const fileName = `ใบนัดวัคซีนHBV_${item.patientName}.pdf`;
+
+      if (mode === 'preview') {
+        const blobUrl = URL.createObjectURL(blob);
+        $('#pdfPreviewFrame').attr('src', blobUrl);
+        new bootstrap.Modal(document.getElementById('pdfPreviewModal')).show();
+      } else if (mode === 'download') {
+        downloadBlob(blob, fileName);
+      } else if (mode === 'share') {
+        await sharePdfFile(blob, fileName, item);
+      }
+    }
+  </script>
+</body>
+
+</html>
